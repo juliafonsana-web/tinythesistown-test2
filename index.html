@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Thesis Town – Test 2 (Hubs)</title>
+<meta name="claude:search" content="Klickbarer Prototyp von Tiny Thesis Town, einer Aufgabenverwaltung für wissenschaftliches Arbeiten. Aufgaben werden einem Gebäude zugeordnet und bringen Münzen und eine Zusatzwährung. Damit wächst eine kleine Stadt mit Bibliothek, Schreibstube, Werkstatt, Hochschule, Rathaus und Uhrturm. Schlichte Strichzeichnungen als Platzhalter, Papierfarben.">
+<style>
+:root{color-scheme:light;--paper:#fbf8f1;--paper2:#f3eee2;--ink:#2d2a28;--soft:#665f56;--line:#d9d2c3;--mid:#9c9280;--ground:#ebe3d1;--sky:#fbf8f1;--road:#f8f4ea;--fill:#7d7464}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select{-webkit-text-fill-color:var(--ink)}
+a{color:inherit}
+h1,h2,p{margin:0}
+:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app{height:calc(100% - 26px);min-height:560px;display:flex;flex-direction:column}
+.proto{height:26px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:12px;color:var(--soft);background:var(--paper2);border-top:1px solid var(--line)}
+.proto button{background:none;border:0;padding:0;text-decoration:underline;font-size:12px}
+.soft{color:var(--soft)}.small{font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);font-weight:600;text-decoration:none;text-align:center}
+.btn:hover{background:var(--paper2)}
+.btn.main{background:var(--ink);color:var(--paper)}.btn.main:hover{background:#45403c}
+.btn:disabled{background:var(--paper);color:var(--soft);border-color:var(--line);cursor:default}
+.link{background:none;border:0;padding:0;min-height:36px;text-decoration:underline;text-align:left}
+.link:hover{color:#000}
+/* Kopf */
+header{display:flex;align-items:center;gap:8px 20px;padding:7px 20px;border-bottom:1.5px solid var(--ink);min-height:58px}
+.brand{font-size:17px;font-weight:700}
+.cur{display:flex;align-items:center;gap:8px;font-weight:600;font-variant-numeric:tabular-nums;position:relative;white-space:nowrap}
+.cur svg{flex:none}
+.right{margin-left:auto}
+.menuwrap{position:relative}
+.menuwrap>button{background:none;border:0;border-radius:6px;padding:0 8px;min-height:42px;color:var(--soft)}
+.menuwrap>button:hover{background:var(--paper2)}
+.menu{position:absolute;top:calc(100% + 4px);left:0;width:290px;z-index:60;background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:6px}
+.menu button{display:flex;width:100%;justify-content:space-between;gap:12px;background:none;border:0;border-radius:6px;padding:9px 10px;text-align:left}
+.menu button:hover{background:var(--paper2)}
+.menu .on{font-weight:700}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.menu span+span{color:var(--soft);font-weight:400;font-size:13px}
+/* Aufteilung */
+main.split{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+aside{border-left:1.5px solid var(--ink);padding:0 20px 16px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;gap:24px;border-bottom:1.5px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2;flex:none}
+.tabs a{min-height:48px;display:flex;align-items:center;font-size:17px;font-weight:500;color:var(--soft);text-decoration:none}
+.tabs a.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--ink)}
+aside h1{font-size:20px;line-height:1.25}
+.foot{margin-top:auto;border-top:1.5px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:12px}
+/* Aufgabenzeilen */
+.task{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);transition:opacity .35s}
+.task.leaving{opacity:.25}
+.task.leaving .tt{text-decoration:line-through}
+.check{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:1px 0 0;flex:none;border:1.5px solid var(--ink);border-radius:5px;background-color:var(--paper);cursor:pointer}
+.check:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232d2a28' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10.4 8.6 14 15 6.6'/%3E%3C/svg%3E");background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.check:not(:disabled):hover{background-color:var(--paper2)}
+.tt{display:block;background:none;border:0;padding:0;text-align:left;font-weight:500;overflow-wrap:anywhere}
+button.tt:hover{text-decoration:underline}
+.done .tt{text-decoration:line-through;color:var(--soft)}
+.idea{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.idea>span{flex:1}.x{flex:none;width:32px;height:38px;border:0;border-radius:6px;background:none;font-size:20px;line-height:1;color:var(--soft)}.x:hover{background:var(--paper2);color:var(--ink)}
+.idea .btn{flex:none;min-height:38px;padding:0 12px;font-size:14px;border-color:var(--mid)}
+/* Stadt */
+.cityarea{position:relative;overflow:hidden;margin:14px;border:1.5px solid var(--mid);border-radius:8px;background:var(--sky);touch-action:none}
+.cityarea .bg{position:absolute;left:0;right:0;pointer-events:none}
+.stage{position:absolute;width:900px;height:640px;transform-origin:0 0;z-index:0}
+.wege{position:absolute;overflow:visible;pointer-events:none;z-index:0;fill:none;stroke:var(--road);stroke-width:15}
+.art{display:block;overflow:visible;fill:#fffdf8;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.art *{vector-effect:non-scaling-stroke}
+.hub{position:absolute;text-decoration:none;display:block}
+.greift,.greift *{cursor:grabbing!important}
+.hub{user-select:none;-webkit-user-select:none;-webkit-user-drag:none;touch-action:none}
+.proj{pointer-events:none}.proj .art *{pointer-events:visiblePainted}
+.ro .proj .art *,.placing .proj .art *{pointer-events:none!important}
+.hub:hover .art{stroke-width:2.6}
+.hub:focus-visible{outline-offset:4px;border-radius:4px}
+.lab{position:absolute;z-index:4000;transform:translateX(-50%);text-align:center;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;background:rgba(235,227,209,.82);border-radius:5px;padding:1px 5px}
+.lab small{display:block;font-weight:400;color:var(--soft);font-size:.86em}
+.obj{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.obj .art *{pointer-events:visiblePainted;cursor:grab}
+.obj svg,.obj img{width:100%;height:100%;display:block}
+.obj img{pointer-events:auto;cursor:grab}
+.obj.flip>*{transform:scaleX(-1)}
+.obj.sel{filter:drop-shadow(0 0 3px rgba(45,42,40,.65))}
+.obj:focus-visible{outline-offset:3px}
+.obj.new{animation:pop .45s ease-out}
+.ro .obj,.ro .obj *{pointer-events:none!important}
+@keyframes pop{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.placing,.placing *{cursor:crosshair!important}
+.placing .hub,.placing .obj,.placing .obj *{pointer-events:none!important}
+.ghost{opacity:.6;z-index:4500}.ghost.no{opacity:.22}
+.mark{position:absolute;width:30px;height:7px;border-radius:50%;background:rgba(45,42,40,.25);transform:translate(-50%,-50%);z-index:4400;pointer-events:none}
+.tools{position:absolute;z-index:5000;display:flex;gap:2px;background:var(--paper);border:1.5px solid var(--ink);border-radius:8px;padding:3px;white-space:nowrap}
+.tools button{background:none;border:0;border-radius:5px;padding:7px 9px;font-size:13px}
+.tools button:hover{background:var(--paper2)}
+.badge{position:absolute;top:12px;left:14px;z-index:5;border:1.5px solid var(--mid);border-radius:20px;background:var(--paper);padding:3px 12px;font-size:13px;color:var(--soft)}
+#fly{position:fixed;z-index:9000;pointer-events:none;opacity:.6;transform:translate(-50%,-100%)}
+/* Bauen */
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item{border:1.5px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;touch-action:none;user-select:none;-webkit-user-select:none}
+.item:hover{border-color:var(--ink)}
+.item.on{border-color:var(--ink);background:var(--paper2);box-shadow:0 0 0 1px var(--ink)}
+.item .pic{height:38px;display:flex;align-items:flex-end;pointer-events:none}
+.item .pic svg,.item .pic img{height:100%;width:auto;max-width:74px}
+.item.short .pic{opacity:.4}
+.item b{font-size:14px;font-weight:600}
+/* Viertel */
+.quarter{display:flex;flex-direction:column;gap:12px;padding:14px;min-height:0}
+.scene{flex:1;min-height:0;border:1.5px solid var(--mid);border-radius:8px;overflow:hidden;background:linear-gradient(var(--sky) 44%,var(--ground) 44%)}
+.scene svg{width:100%;height:100%}
+.fresh{animation:fade .7s ease-out}
+.next{opacity:0;transition:opacity .25s}.weicht{transition:opacity .25s}
+/* Vorschau der nächsten Stufe: nur solange die Maus (oder der Tastaturfokus) auf „investieren“ liegt */
+.quarter:not(.stumm):has([data-act=investieren]:is(:hover,:focus-visible)) .next{opacity:.35}
+.quarter:not(.stumm):has([data-act=investieren]:is(:hover,:focus-visible)) .weicht{opacity:0}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.project{border:1.5px solid var(--ink);border-radius:8px;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px 28px;flex-wrap:wrap}
+.project>div{flex:1 1 280px}.project h2{font-size:18px}
+.bars{display:flex;gap:6px;max-width:340px;margin:4px 0}
+.bars i{flex:1;height:11px;border:1.5px solid var(--ink);border-radius:4px}.bars i.on{background:var(--fill)}
+.big{font-size:27px;line-height:1.2}
+aside.pad{padding-top:18px}
+/* Rathaus */
+.hall{padding:18px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.between{justify-content:space-between}
+.chip{min-height:40px;padding:0 14px;border:1.5px solid var(--mid);border-radius:8px;background:var(--paper)}
+.chip.round{border-radius:20px;font-size:14px;min-height:38px}
+.chip:hover{background:var(--paper2)}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left}
+.list th{font-size:13px;font-weight:500;color:var(--soft);padding:6px 8px 6px 0;border-bottom:1.5px solid var(--ink)}
+.list td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;transition:opacity .35s}
+.list tr.leaving td{opacity:.3}
+.hallside{background:var(--paper2);width:auto;padding-top:14px}
+main.hallgrid{grid-template-columns:minmax(0,1fr) 392px}
+.cal{table-layout:fixed}
+.cal th{font-size:13px;font-weight:500;color:var(--soft);padding:2px 4px}
+.cal td{padding:0;border-top:1px solid var(--line)}
+.cal button{width:100%;height:44px;border:0;background:none;padding:3px;text-align:left;font-size:13px;line-height:1.25;display:flex;flex-direction:column;border-radius:4px}
+.cal button:hover{background:var(--paper)}
+.cal .out{color:var(--mid)}
+.cal .sel{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cal .today>span:first-child{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.cal .ev{width:100%;background:var(--ink);color:var(--paper);border-radius:3px;padding:0 3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.note{background:var(--line);color:var(--ink)}
+.day{display:flex;flex-direction:column;border-bottom:1.5px solid var(--line);padding-bottom:8px}
+.dayitem{display:flex;justify-content:space-between;gap:12px;background:none;border:0;border-radius:6px;padding:6px 4px;text-align:left;font-weight:500;overflow-wrap:anywhere}.dayitem:hover{background:var(--paper2)}.dayitem small{font-size:13px;font-weight:400;color:var(--soft);flex:none}
+.cal .ev.due{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.arrow{width:38px;height:38px;border:1.5px solid var(--mid);border-radius:6px;background:var(--paper)}
+.prog{display:grid;grid-template-columns:106px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.bar{height:10px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fill)}
+/* Willkommen, Formular */
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:20px;padding-top:34px;overflow:auto}
+.welcome>div{max-width:620px;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.welcome h1{font-size:38px;line-height:1.15;text-wrap:balance}
+.welcome>svg{width:100%;height:auto;max-height:46vh;flex:none}
+.setup{flex:1;overflow:auto;background:var(--ground);padding:20px;display:flex}
+.setup form{margin:auto;width:100%;max-width:1120px;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:22px 30px;display:flex;flex-direction:column;gap:16px}
+.fields{display:grid;grid-template-columns:3fr 2fr 2fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:5px;font-weight:600}
+.field input,.field select{font-weight:400;min-height:44px;width:100%;padding:0 12px;border:1.5px solid var(--mid);border-radius:8px;background:#fff}
+.field select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232d2a28' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E") right 15px center/16px no-repeat}
+.field small{font-weight:400;font-size:13px;color:var(--soft);line-height:1.35}
+.hubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hubopt{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer}
+.hubopt:has(input:checked){border-color:var(--ink);background:var(--paper2)}
+.hubopt.fix{cursor:default;background:var(--ground)!important}
+.hubopt>span:first-child{display:flex;align-items:center;gap:12px}
+.hubopt strong{flex:1;font-size:17px;line-height:1.2}.hubopt strong small{display:block;font-size:13px;font-weight:400}
+.hubopt svg{height:48px;width:62px;flex:none}
+.hubopt>span+span{font-size:14px;color:var(--soft);line-height:1.35}
+/* Dialoge */
+dialog{border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);padding:22px 28px;width:min(660px,calc(100vw - 32px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(60,54,44,.42)}
+dialog form,dialog .stack{display:flex;flex-direction:column;gap:16px}
+dialog h1{font-size:25px;line-height:1.2}
+dialog .fields{grid-template-columns:5fr 3fr}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
+input[type=range]:disabled{cursor:default}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+#lohn{position:fixed;z-index:8100;left:calc((100vw - 340px)/2);top:46%;transform:translate(-50%,-50%)}
+.karte{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:18px 24px 10px;width:max-content;max-width:min(440px,calc(100vw - 40px));box-shadow:0 6px 24px rgba(60,54,44,.18);animation:pop .3s ease-out}
+.gain{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}.gain strong{display:flex;align-items:center;gap:8px;font-size:22px}
+.pushright{margin-left:auto}
+/* Rückmeldung */
+#toast{position:fixed;left:28px;top:72px;z-index:8000;background:var(--ink);color:var(--paper);border-radius:8px;padding:10px 16px;display:flex;gap:16px;align-items:center;max-width:min(560px,calc(100vw - 48px))}
+#toast:empty{display:none}
+#app[data-route=rathaus]~#toast{top:auto;bottom:40px}
+#toast button{background:none;border:0;color:var(--paper);text-decoration:underline;padding:0;font-weight:600;flex:none}
+/* Uhrturm */
+.clock{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:30px 88px;padding:20px;overflow:auto}
+.clock>svg{height:min(540px,72vh);width:auto}
+.clock>div{display:flex;flex-direction:column;gap:18px}
+button.time{display:block;background:none;border:0;border-radius:10px;padding:0 10px 4px;margin:0 -10px;text-align:left;align-self:flex-start}
+button.time:not(:disabled):hover{background:var(--paper2)}button.time:disabled{cursor:default;color:var(--ink)}
+.rad{height:216px;width:190px;overflow:hidden;position:relative;border:1.5px solid var(--mid);border-radius:10px;text-align:center;font-size:48px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mid);background:linear-gradient(var(--paper2),var(--paper2)) center/100% 72px no-repeat;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.rad:active{cursor:grabbing}.rad .band{position:absolute;left:0;right:0;top:72px;will-change:transform}.rad .band.sanft{transition:transform .22s ease-out}
+.rad .band div{height:72px;line-height:72px}.rad .on{color:var(--ink)}
+.time{font-size:108px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media(max-width:900px){
+ html,body{height:auto}#app{height:auto;min-height:calc(100vh - 26px)}
+ header{flex-wrap:wrap}
+ main.split,main.hallgrid{grid-template-columns:minmax(0,1fr)}
+ aside{border-left:0;border-top:1.5px solid var(--ink)}
+ .cityarea{height:68vw}.scene{flex:none;height:56vw}
+ .fields,.hubs,dialog .fields{grid-template-columns:minmax(0,1fr)}
+ #lohn{left:50%}.time{font-size:76px}.clock>svg{height:300px}.proto{flex-wrap:wrap;height:auto;padding:4px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="proto"><span>Prototyp „Test 2“: Strichzeichnungen als Platzhalter</span><button type="button" data-act="demo">Beispielstadt öffnen</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="lohn" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* =====================================================================
+   1  WERTE: Zahlen, an denen du drehen kannst (alles Teststand 30.12.2026)
+   ===================================================================== */
+const WERTE = {
+  muenzenDauer: [5, 10, 20, 35, 50],          // Regler 1, Stufe 1 bis 5
+  muenzenUeberwindung: [0, 5, 10, 15, 20],    // Regler 2, Stufe 1 bis 5
+  // Kosten der drei Baustufen, je nach Art der Arbeit
+  kosten: {
+    hausarbeit:    { bibliothek:[3,5,7],   schreibstube:[3,5,7],   werkstatt:[1,1,2],   hochschule:[1,1,1] },
+    bachelorarbeit:{ bibliothek:[5,10,15], schreibstube:[5,10,15], werkstatt:[5,8,10],  hochschule:[2,3,4] },
+    masterarbeit:  { bibliothek:[8,15,22], schreibstube:[8,15,22], werkstatt:[8,12,15], hochschule:[3,4,6] },
+    // Noch nicht entschieden: vorläufig dieselben Zahlen wie bei der Masterarbeit
+    dissertation:  { bibliothek:[8,15,22], schreibstube:[8,15,22], werkstatt:[8,12,15], hochschule:[3,4,6] },
+  },
+  // Dekoration: Preise sind ein Vorschlag. h = Höhe in der Stadt, w/bh = Maße der Zeichnung
+  deko: [
+    { id:'blume',       preis:10,  h:36,  box:[24,40] },
+    { id:'topfpflanze', preis:20,  h:36,  box:[26,40] },
+    { id:'busch',       preis:20,  h:34,  box:[34,26] },
+    { id:'baum',        preis:35,  h:84,  box:[40,60] },
+    { id:'bank',        preis:50,  h:32,  box:[44,26] },
+    { id:'fahrrad',     preis:50,  h:38,  box:[56,34] },
+    { id:'kleineshaus', preis:120, h:72,  box:[72,60] },
+    { id:'grosseshaus', preis:200, h:96,  box:[90,80] },
+  ],
+  karteSekunden: 2.5,    // so lange bleibt „Aufgabe angelegt“ stehen
+  timer: [25, 5],        // Knöpfe am Uhrturm, in Minuten
+  projektAbstand: 60,    // so weit darf ein Projekt höchstens von seinem Gebäude weg (Stadt ist 900 breit)
+  timerMax: 120,         // längste selbst gestellte Zeit
+  gong: { ton: 196, lautstaerke: .22, schlaege: 3, abstand: 2.8 },   // Tonhöhe in Hertz, Lautstärke 0 bis 1, Abstand in Sekunden
+};
+
+/* =====================================================================
+   2  TEXTE: alle Texte der Oberfläche an einer Stelle
+   ===================================================================== */
+const TEXTE = {
+  name: 'Tiny Thesis Town',
+  gebaeude: {
+    rathaus:     { name:'Rathaus',      fuer:'das Rathaus',      was:'Alle Aufgaben anlegen und zuordnen, Termine planen, Fortschritt sehen' },
+    bibliothek:  { name:'Bibliothek',   fuer:'die Bibliothek',   was:'Quellen suchen, Texte lesen, Kernaussagen notieren, Umfragen und Interviews auswerten',
+                   projekt:'Lesepark', fertig:'Der Lesepark ist fertig', eins:'Buch', viele:'Bücher' },
+    schreibstube:{ name:'Schreibstube', fuer:'die Schreibstube', was:'Forschungsfrage formulieren, Exposé schreiben, Kapitel verfassen, Texte überarbeiten',
+                   projekt:'Tintenteich', fertig:'Der Tintenteich ist fertig', eins:'Schreibfeder', viele:'Schreibfedern' },
+    werkstatt:   { name:'Werkstatt',    fuer:'die Werkstatt',    was:'Prototyp bauen, Layout anlegen, Abbildungen gestalten, Druck und Bindung beauftragen',
+                   projekt:'Statue', fertig:'Die Statue ist fertig', eins:'Hammer', viele:'Hämmer' },
+    hochschule:  { name:'Hochschule',   fuer:'die Hochschule',   was:'Arbeit anmelden, Termin mit der Betreuung machen, Formalia prüfen, Kolloquium vorbereiten',
+                   projekt:'Kaffeewagen', fertig:'Der Platz am Kaffeewagen ist fertig', eins:'Stempel', viele:'Stempel' },
+    uhrturm:     { name:'Uhrturm',      fuer:'den Uhrturm',      was:'Keine Aufgaben, nur ein Fokustimer zum konzentrierten Arbeiten' },
+  },
+  eintrag: { termin:'Termin', erinnerung:'Erinnerung', deadline:'Deadline' },
+  arten: { bachelorarbeit:'Bachelorarbeit', hausarbeit:'Hausarbeit', masterarbeit:'Masterarbeit', dissertation:'Dissertation' },
+  deko: { blume:'Blume', topfpflanze:'Topfpflanze', busch:'Busch', baum:'Baum', bank:'Bank', fahrrad:'Fahrrad', kleineshaus:'Kleines Haus', grosseshaus:'Großes Haus' },
+  dauer: ['unter 30 Minuten', '1 bis 2 Stunden', 'halber Tag', 'ganzer Tag', 'mehrere Tage'],
+  dauerKurz: ['unter 30 Min.', '1 bis 2 Std.', 'halber Tag', 'ganzer Tag', 'mehrere Tage'],
+  ueberwindung: ['geht leicht von der Hand', 'eher leicht', 'geht so', 'eher ungern', 'muss mich stark aufraffen'],
+  timer: ['Fokus, 25 Min.', 'Kurze Pause, 5 Min.'],
+  // Vorschlagsaufgaben je Art der Arbeit: nur Beispiele, die Inhalte sind noch offen
+  vorschlaege: {
+    hausarbeit: [
+      ['bibliothek','Drei zitierfähige Quellen finden'], ['schreibstube','Thema in einem Satz aufschreiben'],
+      ['werkstatt','Dokument mit Formatierungen anlegen'], ['hochschule','Formale Vorgaben heraussuchen'], ['rathaus','Abgabetermin eintragen'] ],
+    bachelorarbeit: [
+      ['bibliothek','Drei zitierfähige Quellen finden'], ['werkstatt','Dokument mit Formatierungen anlegen'],
+      ['schreibstube','Erste Sätze der Einleitung schreiben'], ['hochschule','Termin mit der Betreuung machen'], ['rathaus','Groben Zeitplan aufstellen'] ],
+    masterarbeit: [
+      ['bibliothek','Forschungsstand zu einem Teilthema sichten'], ['schreibstube','Forschungsfrage und Unterfragen formulieren'],
+      ['hochschule','Betreuung anfragen'], ['werkstatt','Dokumentvorlage anlegen'], ['rathaus','Groben Zeitplan aufstellen'] ],
+    dissertation: [
+      ['schreibstube','Forschungslücke in fünf Sätzen beschreiben'], ['bibliothek','Literaturverwaltung einrichten'],
+      ['hochschule','Promotionsordnung lesen'], ['werkstatt','Ablage für Daten und Abbildungen anlegen'], ['rathaus','Meilensteine für das erste Jahr festlegen'] ],
+  },
+};
+
+/* =====================================================================
+   3  ZEICHNUNGEN: Platzhalter.
+      Später: fertige Zeichnung als Bild in BILDER eintragen, z. B.
+      BILDER.baum = 'data:image/png;base64,...' – dann ersetzt sie die Strichzeichnung.
+   ===================================================================== */
+const BILDER = {};
+const GEB = {   // Gebäude: [Breite, Höhe der Zeichnung, Pfade]
+  rathaus:[120,90,'<path d="M6 88V46h108v42zM2 46 18 26h84l16 20zM46 88V22L60 4l14 18v66zM53 88V68h14v20zM16 56h12v14H16zM92 56h12v14H92zM53 32h14v14H53z"/>'],
+  bibliothek:[120,90,'<path d="M6 88V38h108v50zM2 38 60 10l58 28zM50 88V60h20v28zM16 50h24v26H16zM80 50h24v26H80zM22 50v26M28 50v26M34 50v26M86 50v26M92 50v26M98 50v26"/>'],
+  schreibstube:[120,100,'<path d="M20 98V20h80v78zM14 20h92v-8H14zM50 98V74h20v24zM30 30h16v14H30zM74 30h16v14H74zM30 52h16v14H30zM74 52h16v14H74zM52 30h16v14H52zM52 52h16v14H52z"/>'],
+  werkstatt:[120,90,'<path d="M88 40V10h14v30M8 88V40l26-16v16l26-16v16l26-16v16h26v48zM20 88V64h22v24zM56 56h16v12H56zM84 56h16v12H84z"/>'],
+  hochschule:[120,90,'<path d="M8 88V44h104v44zM30 44 60 18l30 26zM60 18V4h16l-4 5 4 5H60M26 88V54M44 88V54M76 88V54M94 88V54M52 88V64h16v24z"/>'],
+  uhrturm:[60,116,'<path d="M14 114V34h32v80zM10 34 30 6l20 28zM23 114V96h14v18z"/><circle cx="30" cy="54" r="11"/><path d="M30 47v7l5 3" fill="none"/>'],
+};
+const DEKOART = {
+  blume:'<path d="M12 39V17M12 29c-5 0-7-3-7-6 4 0 7 2 7 6z"/><circle cx="12" cy="10" r="8"/>',
+  topfpflanze:'<path d="M5 27h16l-2 12H7z"/><path d="M13 27V11M13 19C6 19 3 14 3 9c7 0 10 5 10 10zM13 15c0-7 4-11 10-11 0 6-4 11-10 11z"/>',
+  busch:'<path d="M4 25a8 8 0 0 1 2-14A11 11 0 0 1 27 9a8 8 0 0 1 3 16z"/>',
+  baum:'<path d="M17 59V38h6v21z"/><circle cx="20" cy="20" r="18.5"/>',
+  bank:'<path d="M7 2v23M37 2v23" /><path d="M2 3h40v5H2zM2 10h40v5H2zM2 17h40v4H2z"/>',
+  fahrrad:'<circle cx="11" cy="23" r="10"/><circle cx="45" cy="23" r="10"/><path d="M11 23 20 8h18l7 15M20 8l8 15L38 8M28 23H11M16 4h8M37 8l-2-5h6" fill="none"/>',
+  kleineshaus:'<path d="M8 59V28h56v31zM2 28 36 3l34 25zM30 59V42h12v17zM14 35h11v10H14z"/>',
+  grosseshaus:'<path d="M6 79V28h78v51zM1 28 20 5h50l19 23zM39 79V60h13v19zM15 36h13v12H15zM39 36h13v12H39zM63 36h13v12H63zM15 58h13v12H15zM63 58h13v12H63z"/>',
+};
+// Projekte: vier Zustände im Feld x 390–810, y 200–410. „ersetzt“: jede Stufe ersetzt die vorige (Statue).
+const SOCKEL = '<path d="M520 392h160v-30H520zM538 362h124v-16H538z"/>';
+const PROJ = {
+  bibliothek:{ stufen:[
+    '<path d="M400 385C500 330 640 400 800 340" fill="none"/><path d="M420 280l5-12 5 12M520 372l5-12 5 12M770 300l5-12 5 12M640 392l5-12 5 12" fill="none"/>',
+    '<path d="M468 300V236h12v64z"/><circle cx="474" cy="206" r="42"/><path d="M526 324h84M526 336h84M532 304h72M532 324v26M604 324v26M532 304v20M604 304v20" fill="none"/>',
+    '<path d="M650 330V226h110v104zM636 226l69-52 69 52zM672 330V252h66v78zM672 278h66M672 304h66M684 252v26M696 252v26M712 252v26M690 278v26M706 278v26M722 278v26"/>'], extras:['bank','topfpflanze'] },
+  schreibstube:{ stufen:[
+    '<ellipse cx="605" cy="308" rx="180" ry="78" fill="#cbc4b5"/><path transform="translate(410 330) rotate(-18)" d="M0 0h34v26H0zM34 6h9v14h-9z"/>',
+    '<path d="M575 402V318h54v84zM575 334h54M575 350h54M575 366h54M575 382h54"/>',
+    '<path transform="translate(480 280)" d="M0 14h50l-10 15H10zM12 14 25-8 38 14"/><path transform="translate(660 262)" d="M0 14h50l-10 15H10zM12 14 25-8 38 14"/><path transform="translate(690 318)" d="M0 14h50l-10 15H10zM12 14 25-8 38 14"/>'], extras:['boot','topfpflanze'] },
+  werkstatt:{ ersetzt:true, stufen:[
+    SOCKEL+'<path d="M556 346V196h88v150z"/>',
+    SOCKEL+'<path d="M562 346v-86l14-22-6-26 28-20 30 16-4 30 14 22v86zM580 262l18 14 22-16"/>',
+    SOCKEL+'<path d="M552 346c-8-60-4-108 8-128l-2-26 22 12h40l22-12-2 26c12 20 16 68 8 128z"/><circle cx="583" cy="226" r="13"/><circle cx="617" cy="226" r="13"/><circle cx="583" cy="226" r="3" fill="#2d2a28"/><circle cx="617" cy="226" r="3" fill="#2d2a28"/><path d="M600 234l-6 10h12zM578 346c-14-30-14-62-8-82M622 346c14-30 14-62 8-82M588 272l6 7 6-7 6 7 6-7M584 296l8 7 8-7 8 7 8-7" />'], extras:['bank','topfpflanze'] },
+  hochschule:{ stufen:[
+    '<g transform="translate(424 258) scale(2.1)"><path d="M10 46V22h60v24zM6 22l6-14h56l6 14zM18 28h32v10H18z"/><circle cx="24" cy="50" r="7"/><circle cx="56" cy="50" r="7"/></g>',
+    '<path d="M640 322h84v8h-84zM678 330v44h8v-44zM662 374h40"/><path d="M770 286v88M770 336h-34v38" fill="none"/>',
+    '<path d="M408 380V212M794 380V212M408 212C500 262 700 262 794 212" fill="none"/>'+[[447,230],[494,243],[546,250],[600,251],[655,249],[707,243],[754,230]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6"/>`).join('')], extras:['stuhl','topfpflanze'] },
+};
+const EXTRAART = Object.assign({}, DEKOART, {
+  boot:'<path d="M1 16h34l-7 11H8zM9 16 18 1l9 15"/>', stuhl:'<path d="M7 2v36M7 22h16v16M7 2v0" fill="none"/>' });
+const EXTRAPLAETZE = [];
+for (let i=0;i<13;i++) EXTRAPLAETZE.push([406+i*31, 408]);
+for (let i=0;i<13;i++) EXTRAPLAETZE.push([406+i*31, 218]);
+const CUR = {   // Währungssymbole
+  muenze:'<circle cx="11" cy="10" r="8.5"/><circle cx="11" cy="10" r="4.5"/>',
+  bibliothek:'<path d="M11 4C8 2 5 2 2 3v13c3-1 6-1 9 1 3-2 6-2 9-1V3c-3-1-6-1-9 1zM11 4v13"/>',
+  schreibstube:'<path d="M3 18C5 9 10 3 19 2c0 8-5 13-13 13M3 18l8-9"/>',
+  werkstatt:'<path d="M4 3h11l3 4h-3v2H4zM8 9h4v9H8z"/>',
+  hochschule:'<path d="M8 11V7a3 3 0 1 1 6 0v4l4 2v3H4v-3zM4 18h14"/>',
+};
+const curIcon = k => `<svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">${CUR[k]}</svg>`;
+const art = (w,h,inner,extra='') => `<svg class="art" viewBox="0 0 ${w} ${h}" aria-hidden="true" ${extra}>${inner}</svg>`;
+const gebArt = id => BILDER[id] ? `<img src="${BILDER[id]}" alt="">` : art(...GEB[id]);
+const dekoArt = id => { const d = dekoOf(id); return BILDER[id] ? `<img src="${BILDER[id]}" alt="" draggable="false">` : art(d.box[0], d.box[1], DEKOART[id]); };
+
+/* =====================================================================
+   4  ZUSTAND: wird nur in diesem Browser gespeichert
+   ===================================================================== */
+const KEY = 'ttt-test2-hubs-v1';
+const HUBS = ['rathaus','bibliothek','schreibstube','werkstatt','hochschule','uhrturm'];
+const PROJEKTHUBS = ['bibliothek','schreibstube','werkstatt','hochschule'];
+const G = TEXTE.gebaeude;
+const dekoOf = id => WERTE.deko.find(d => d.id===id);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let speicherOk = true;
+let S = load();
+function leer(){ return { v:1, uid:1, aktuell:null, staedte:[], timer:{ min:WERTE.timer[0], rest:WERTE.timer[0]*60, ende:null, ton:true } }; }
+function load(){
+  try { const d = pruefe(JSON.parse(localStorage.getItem(KEY))); if (d) return d; } catch(e) {}
+  return leer();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); speicherOk = true; } catch(e) { speicherOk = false; } }
+addEventListener('storage', e => { if (e.key===KEY) { S = load(); if (!$('dlg').open) render(); } });
+
+/* Prüft gespeicherte oder importierte Daten und baut sie sauber neu auf. null = passt nicht. */
+function pruefe(d){
+  if (!d || d.v!==1 || !Array.isArray(d.staedte)) return null;
+  const num = (x,min=0,max=1e6) => Math.min(max, Math.max(min, Math.round(Number(x))||0));
+  const datum = x => /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(new Date(x+'T12:00')) ? x : '';
+  let uid = 1; const seen = new Set();
+  const id = x => { let n = num(x,1,1e9); while (seen.has(n)) n++; seen.add(n); uid = Math.max(uid, n+1); return n; };
+  const out = leer();
+  out.staedte = d.staedte.map(c => {
+    const hubs = HUBS.filter(h => h==='rathaus' || (Array.isArray(c.hubs) && c.hubs.includes(h)));
+    const n = { id:id(c.id), name:String(c.name||'').slice(0,60) || 'Arbeit', art:TEXTE.arten[c.art] ? c.art : 'bachelorarbeit', abgabe:datum(c.abgabe), hubs,
+      muenzen:num(c.muenzen), extra:{}, projekt:{}, aufgaben:[], termine:[], deko:[], lage:{}, nah:{}, ideenAus:!!c.ideenAus, ideenWeg:(Array.isArray(c.ideenWeg)?c.ideenWeg:[]).map(String), fertig:datum(c.fertig), demo:!!c.demo };
+    PROJEKTHUBS.forEach(h => { n.extra[h] = num(c.extra?.[h]); n.projekt[h] = { stufe:num(c.projekt?.[h]?.stufe,0,3), extras:num(c.projekt?.[h]?.extras,0,EXTRAPLAETZE.length) }; });
+    n.aufgaben = (Array.isArray(c.aufgaben)?c.aufgaben:[]).map(t => ({ id:id(t.id), titel:String(t.titel||'').slice(0,100) || 'Aufgabe', hub:hubs.includes(t.hub)&&t.hub!=='uhrturm' ? t.hub : 'rathaus',
+      termin:datum(t.termin), d:num(t.d,1,5), u:num(t.u,1,5), erledigt:num(t.erledigt,0,1e15), gutM:num(t.gutM), gutX:num(t.gutX) }));
+    HUBS.forEach(h => { const l=c.lage?.[h]; if (l && Number.isFinite(l.x) && Number.isFinite(l.y) && Math.abs(l.x)<900 && Math.abs(l.y)<640) n.lage[h]={x:l.x,y:l.y}; const m=c.nah?.[h]; if (PROJEKTHUBS.includes(h) && m && Number.isFinite(m.x) && Number.isFinite(m.y) && Math.abs(m.x)<500 && Math.abs(m.y)<400) n.nah[h]={x:m.x,y:m.y}; });
+    n.termine = (Array.isArray(c.termine)?c.termine:[]).filter(e => datum(e.datum)).map(e => ({ id:id(e.id), titel:String(e.titel||'').slice(0,100) || 'Termin', art:TEXTE.eintrag[e.art] ? e.art : 'termin', datum:e.datum }));
+    n.deko = (Array.isArray(c.deko)?c.deko:[]).filter(o => dekoOf(o.art)).map(o => Object.assign({ id:id(o.id), art:o.art, x:num(o.x,0,900), y:num(o.y,0,640), flip:!!o.flip }, Number.isFinite(o.z) ? {z:o.z} : {}));
+    return n;
+  });
+  out.uid = uid;
+  out.aktuell = out.staedte.some(c=>c.id===d.aktuell) ? d.aktuell : (out.staedte[0]?.id ?? null);
+  const t = d.timer||{}; out.timer.min = num(t.min ?? [25,5,15][t.modus] ?? 25,1,WERTE.timerMax); out.timer.rest = num(t.rest,0,WERTE.timerMax*60); out.timer.ton = t.ton!==false; out.timer.ende = Number.isFinite(t.ende) ? t.ende : null;
+  return out;
+}
+const stadt = () => S.staedte.find(c => c.id===S.aktuell);
+const neueId = () => S.uid++;
+function neueStadt(f){
+  const c = { id:neueId(), name:f.name, art:f.art, abgabe:f.abgabe, hubs:HUBS.filter(h=>f.hubs.includes(h)), muenzen:0, extra:{}, projekt:{}, aufgaben:[], termine:[], deko:[], lage:{}, nah:{}, ideenAus:false, ideenWeg:[], fertig:'', demo:false };
+  PROJEKTHUBS.forEach(h => { c.extra[h]=0; c.projekt[h]={stufe:0, extras:0}; });
+  S.staedte.push(c); return c;
+}
+
+/* ---------- Regeln ---------- */
+const lohn = t => ({ m: WERTE.muenzenDauer[t.d-1] + WERTE.muenzenUeberwindung[t.u-1], x: PROJEKTHUBS.includes(t.hub) ? t.d : 0 });
+const kosten = (c,h) => WERTE.kosten[c.art][h];
+const menge = (h,n) => `${n} ${n===1 ? G[h].eins : G[h].viele}`;
+const muenzText = n => `${n} ${n===1?'Münze':'Münzen'}`;
+const lohnText = t => { const l=lohn(t); return muenzText(l.m) + (l.x ? ', '+menge(t.hub,l.x) : ''); };
+const offen = c => c.aufgaben.filter(t=>!t.erledigt).sort((a,b) => (a.termin||'9999').localeCompare(b.termin||'9999') || a.id-b.id);
+const erledigt = c => c.aufgaben.filter(t=>t.erledigt).sort((a,b) => b.erledigt-a.erledigt || b.id-a.id);
+
+/* gutM/gutX: was für diese Aufgabe schon gutgeschrieben ist. So gibt es beim
+   Wiederöffnen und erneuten Abhaken nie doppelte Belohnung und nie ein Minus. */
+function abhaken(c,t){
+  const l = lohn(t), pm = Math.max(0, l.m-t.gutM), px = Math.max(0, l.x-t.gutX);
+  c.muenzen += pm; t.gutM += pm;
+  if (l.x) { c.extra[t.hub] += px; t.gutX += px; }
+  t.erledigt = Date.now(); save();
+  return [pm ? '+'+muenzText(pm) : '', px ? '+'+menge(t.hub,px) : ''].filter(Boolean).join(', ') || 'Schon gutgeschrieben';
+}
+function wiederOeffnen(c,t){
+  const bm = Math.min(t.gutM, c.muenzen); c.muenzen -= bm; t.gutM -= bm;
+  if (PROJEKTHUBS.includes(t.hub)) { const bx = Math.min(t.gutX, c.extra[t.hub]); c.extra[t.hub] -= bx; t.gutX -= bx; }
+  t.erledigt = 0; save();
+}
+
+/* ---------- Datum ---------- */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const heute = () => iso(new Date());
+const plusTage = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate()+n); return iso(d); };
+const datumText = (s,o) => new Date(s+'T12:00').toLocaleDateString('de-DE', o || {weekday:'short', day:'numeric', month:'long'});
+const datumLang = s => datumText(s, {weekday:'short', day:'numeric', month:'long', year:'numeric'});
+
+/* =====================================================================
+   5  ANSICHTEN
+   ===================================================================== */
+let UI = { filter:'alle', erledigtAuf:false, monat:null, tag:null, ideenAuf:false, pick:null, sel:null, menu:false, rad:false, frisch:null, neuObj:null };
+const ROUTEN = ['willkommen','stadt','bauen','neue-stadt','stadt-bearbeiten',...HUBS];
+let route = 'stadt', letzteRoute = '', undo = null, toastT = 0;
+function gehe(r){ if (location.hash.slice(1)!==r) location.hash = r; aufRoute(); }
+function aufRoute(){
+  let r = location.hash.slice(1); const c = stadt();
+  if (!ROUTEN.includes(r)) r = 'stadt';
+  if (!c && r!=='neue-stadt') r = 'willkommen';
+  if (c && r==='willkommen') r = 'stadt';
+  if (c && HUBS.includes(r) && !c.hubs.includes(r)) r = 'stadt';
+  if (c && c.fertig && r!=='neue-stadt') r = 'stadt';
+  route = r;
+  if (r!==letzteRoute) { $('toast').innerHTML=''; undo=null; lohnWeg(); UI.sel=null; UI.pick=null; UI.menu=false; UI.rad=false; UI.stumm=false; if (r==='rathaus') { UI.monat=null; UI.tag=null; } if (r!=='rathaus') UI.erledigtAuf=false; }
+  letzteRoute = r;
+  if ($('dlg').open) $('dlg').close();
+  render();
+}
+addEventListener('hashchange', () => { if (location.hash.slice(1)!==route) aufRoute(); });   // Zurück-Taste des Browsers
+
+function render(){
+  const c = stadt(), fk = document.activeElement?.dataset?.k, seite = document.querySelector('aside')?.scrollTop, halle = document.querySelector('.hall')?.scrollTop;
+  const v = { willkommen:vWillkommen, 'neue-stadt':()=>vSetup(null), 'stadt-bearbeiten':()=>vSetup(c), stadt:vStadt, bauen:vStadt, rathaus:vRathaus, uhrturm:vUhrturm }[route] || (() => vViertel(route));
+  const gleich = $('app').dataset.route===route;
+  $('app').innerHTML = v(c); $('app').dataset.route = route;
+  if (document.querySelector('.cityarea')) skaliere();
+  if (UI.sel) zeigeWerkzeuge();
+  if ($('rad')) radSetze(S.timer.min-1);
+  if (gleich) { const a=document.querySelector('aside'), h=document.querySelector('.hall'); if (a) a.scrollTop=seite||0; if (h) h.scrollTop=halle||0; }
+  if (fk) document.querySelector(`[data-k="${CSS.escape(fk)}"]`)?.focus({preventScroll:true});
+  UI.frisch = null; UI.neuObj = null;
+  timerZeigen();
+}
+
+const kopfWaehrung = (c,h) => `<span class="cur right">${curIcon('muenze')}<span id="muenzen">${muenzText(c.muenzen)}</span></span>` + (h ? `<span class="cur">${curIcon(h)}<span id="extra">${menge(h,c.extra[h])}</span></span>` : '');
+const kopfZurueck = (c,rest='') => `<header><a class="btn" href="#stadt" data-k="zurueck" style="min-height:42px">Zurück zur Stadt</a><span class="soft">${esc(c.name)}</span>${rest}</header>`;
+function kopfStadt(c){
+  const liste = S.staedte.map(s => `<button type="button" data-act="wechsel" data-id="${s.id}" class="${s===c?'on':''}"><span>${esc(s.name)}</span><span>${s.fertig?'abgeschlossen':'in Arbeit'}</span></button>`).join('');
+  return `<header><strong class="brand">${TEXTE.name}</strong>
+    <div class="menuwrap"><button type="button" data-act="menu" data-k="menu" aria-expanded="${UI.menu}">${esc(c.name)} ▾</button>${UI.menu ? `<div class="menu">${liste}<hr>
+      <button type="button" data-act="zuNeu">Neue Stadt anlegen</button>${c.fertig ? `<button type="button" data-act="reaktivieren">Diese Stadt wieder öffnen</button>` : `<button type="button" data-act="zuBearbeiten">Diese Stadt bearbeiten</button><button type="button" data-act="abschluss">Arbeit abschließen</button>`}</div>` : ''}</div>
+    ${c.fertig ? '<span class="right"></span>' : kopfWaehrung(c)}
+    <button type="button" class="btn" data-act="einstellungen" data-k="einst" style="min-height:42px;font-weight:400;border-color:var(--mid)">Einstellungen</button></header>`;
+}
+
+/* ---------- 0 Erster Besuch ---------- */
+function vWillkommen(){
+  return `<header><strong class="brand">${TEXTE.name}</strong></header><main class="welcome"><div>
+    <h1>Willkommen in deiner Tiny Thesis Town</h1>
+    <a class="btn main" href="#neue-stadt" style="min-height:52px;padding:0 30px;font-size:17px;margin-top:6px">Neue Stadt anlegen</a>
+    <button type="button" class="link" data-act="importWahl">Backup importieren</button>
+    <p class="small soft">Kein Konto nötig. Alles bleibt in diesem Browser gespeichert.</p></div>
+    <svg class="art" role="img" aria-label="Leere Landschaft, in der nur das Rathaus steht" viewBox="0 0 1280 330" preserveAspectRatio="xMidYMax slice">
+      <path d="M-2000 90h5280v240H-2000z" fill="#ebe3d1" stroke="none"/><path d="M-2000 292H0C260 300 400 262 640 268S1000 306 1280 290H3280" fill="none" stroke="#f8f4ea" stroke-width="22"/>
+      <g transform="translate(505 32) scale(2.25)">${GEB.rathaus[2]}</g></svg></main>`;
+}
+
+/* ---------- 3 Neue Stadt anlegen / bearbeiten ---------- */
+const hubBenutzt = (c,h) => h==='rathaus' || c.aufgaben.some(t=>t.hub===h) || (c.extra[h]||0)>0 || (c.projekt[h]?.stufe||0)>0;
+function vSetup(c){
+  const name = c ? c.name : '', artx = c ? c.art : 'bachelorarbeit';
+  return `<main class="setup"><form data-form="stadt" autocomplete="off">
+    <div><h1 class="big">${c?'Stadt bearbeiten':'Neue Stadt anlegen'}</h1></div>
+    <div class="fields">
+      <label class="field">Name der Arbeit<input id="fName" name="name" maxlength="60" required value="${esc(name)}" placeholder="z. B. Bachelorarbeit"></label>
+      <label class="field">Art der Arbeit<select id="fArt" name="art">${Object.entries(TEXTE.arten).map(([k,v])=>`<option value="${k}" ${k===artx?'selected':''}>${v}</option>`).join('')}</select><small>${c ? 'Neue Kosten gelten nur für Stufen, die noch nicht gebaut sind.' : 'Danach richtet sich, wie viel deine Projekte kosten.'}</small></label>
+      <label class="field"><span>Abgabe (freiwillig)</span><input id="fAbgabe" name="abgabe" type="date" value="${c?c.abgabe:''}"></label></div>
+    <div><h2 style="font-size:18px">Welche Gebäude brauchst du?</h2></div>
+    <div class="hubs">${HUBS.map(h => { const da = h==='rathaus' || (c&&c.hubs.includes(h)), fix = h==='rathaus' || (da && hubBenutzt(c,h));
+      return `<label class="hubopt ${fix?'fix':''}"><span><input class="check" type="checkbox" name="hub" value="${h}" ${da?'checked':''} ${fix?'disabled':''} aria-label="${G[h].name}"><strong>${G[h].name}${h==='rathaus'?'<small>steht immer</small>':''}</strong>${gebArt(h)}</span><span>${G[h].was}</span></label>`; }).join('')}</div>
+    <div class="row"><button class="btn main" type="submit">${c?'Speichern':'Stadt anlegen'}</button><a class="btn" href="#${S.staedte.length?'stadt':'willkommen'}" style="border-color:transparent;font-weight:400;text-decoration:underline">Abbrechen</a>
+      ${c?'<button type="button" class="link pushright" data-act="stadtLoeschen">Stadt löschen</button>':''}</div></form></main>`;
+}
+
+/* ---------- 1 Stadt, 2 Bauen ---------- */
+// Feste Plätze in der Stadt (Bühne 900 × 640): Gebäude [Mitte x, Standlinie y, Breite], Projekt [Mitte x, Standlinie y, Breite]
+const HORIZONT = 190, UNTEN = 632;
+const PLATZ = {   // bewusst nicht in einer Linie
+  hochschule:{ g:[100,268,132], p:[236,312,142] }, rathaus:{ g:[438,304,156] }, uhrturm:{ g:[566,250,64] }, werkstatt:{ g:[694,292,132], p:[800,318,134] },
+  bibliothek:{ g:[122,482,164], p:[304,514,172] }, schreibstube:{ g:[490,462,132], p:[656,498,172] },
+};
+const WEGE = '<svg class="wege" width="900" height="640" aria-hidden="true"><path d="M-900 330C-300 330 40 322 150 346S300 404 392 392 540 338 622 344 780 420 900 408 1300 400 1800 400M-900 584C-300 584 80 552 220 574S430 584 520 562 760 566 900 556 1300 566 1800 566"/></svg>';
+/* Gebäude lassen sich verschieben. c.lage[h] = Abstand zum Startplatz; Projekt und Gebäude wandern gemeinsam. */
+function platz(c,h,l,n){ const {x,y}=l||c.lage[h]||{x:0,y:0}, m=n||c.nah[h]||{x:0,y:0}, P=PLATZ[h], v=([a,b,w],dx,dy)=>[a+dx,b+dy,w]; return { g:v(P.g,x,y), p:P.p&&v(P.p,x+m.x,y+m.y) }; }
+// c.nah[h] = Verschiebung des Projekts gegenüber seinem Startplatz am Gebäude. PBREIT: wie viel vom Feld 390–810 die Zeichnung wirklich füllt.
+const PBREIT = { bibliothek:[400,802], schreibstube:[408,787], werkstatt:[518,682], hochschule:[406,797] };
+const pRand = (h,[x,y,w],hoch) => [x+(PBREIT[h][0]-600)*w/420, y-w*hoch, x+(PBREIT[h][1]-600)*w/420, y+4];
+function kern(c,h,l,n){ const {g:[x,y,w],p}=platz(c,h,l,n), r=[[x-w/2+4,y-gebH(h)*.5,x+w/2-4,y+34]]; if (p) r.push(pRand(h,p,.33)); return r; }
+const beruehrt = (a,q) => a[0]<q[2]&&a[2]>q[0]&&a[1]<q[3]&&a[3]>q[1];
+function luecke([a,q]){ const x=q[0]>a[2]?q[0]-a[2]:q[2]<a[0]?q[2]-a[0]:0, y=q[1]>a[3]?q[1]-a[3]:q[3]<a[1]?q[3]-a[1]:0; return {x,y,d:Math.hypot(x,y)}; }   // Abstand Gebäude – Projekt
+function leine(c,h,n){ const g=luecke(kern(c,h,null,n)), m=WERTE.projektAbstand; return g.d<=m ? n : { x:n.x-g.x*(1-m/g.d), y:n.y-g.y*(1-m/g.d) }; }   // hält das Projekt in der Nähe
+function hubFrei(c,h,l,n){ const P=platz(c,h,l,n), R=kern(c,h,l,n);
+  if (P.g[1]<236||P.g[1]>600||P.p&&(P.p[1]<250||P.p[1]>UNTEN)||R.some(q=>q[0]<2||q[2]>898)) return false;
+  if (R[1] && (beruehrt(R[0],R[1]) || luecke(R).d>WERTE.projektAbstand+1.5)) return false;
+  return !c.hubs.some(k => k!==h && kern(c,k).some(a => R.some(q => beruehrt(a,q)))); }
+function projPlatz(c,h,n){ let b=null; for (let y=-160;y<=160;y+=4) for (let x=-240;x<=240;x+=4) { const d=Math.hypot(x,y); if (b&&d>=b.d) continue; const m={x:Math.round(n.x)+x,y:Math.round(n.y)+y}; if (hubFrei(c,h,null,m)) b={d,...m}; } return b&&{x:b.x,y:b.y}; }
+function ordnen(c){ c.hubs.forEach(h => { if (!hubFrei(c,h)) { const l=hubPlatz(c,h,c.lage[h]||{x:0,y:0}); if (l) c.lage[h]=l; } }); return raeumen(c); }
+function hubPlatz(c,h,l){ let b=null; for (let y=-400;y<=400;y+=8) for (let x=-800;x<=800;x+=8) { const d=Math.hypot(x,y); if (b&&d>=b.d) continue; const n={x:Math.round(l.x)+x,y:Math.round(l.y)+y}; if (hubFrei(c,h,n)) b={d,...n}; } return b&&{x:b.x,y:b.y}; }   // nächster freier Platz
+function hubSetzen(c,h,l){
+  const alt=JSON.stringify(c.lage), [x,y]=platz(c,h,l).g, vorher=platz(c,h).g;
+  const k=c.hubs.find(k => { if (k===h) return false; const [a,b,w]=platz(c,k).g; return Math.abs(a-x)<w*.45 && y>b-gebH(k)*.8 && y<b+40; });
+  if (k) { const [a,b]=platz(c,k).g, zu=(q,X,Y)=>({x:X-PLATZ[q].g[0],y:Y-PLATZ[q].g[1]}), merk=c.hubs;     // auf ein anderes Gebäude gezogen: Plätze tauschen
+    c.hubs=merk.filter(q=>q!==k); const n=hubPlatz(c,h,zu(h,a,b)); c.hubs=merk; if (n) { c.lage[h]=n; const m=hubPlatz(c,k,zu(k,vorher[0],vorher[1])); if (m) { c.lage[k]=m; return true; } } c.lage=JSON.parse(alt); }
+  const n=hubPlatz(c,h,l); if (!n) return false; c.lage[h]=n; return true;
+}
+const gebH = h => PLATZ[h].g[2]*GEB[h][1]/GEB[h][0];
+function projSvg(h,p,{mini=false,vorschau=false,neu=false}={}){
+  const P = PROJ[h], s = p.stufe; let out = '';
+  const klein = (slots,oben) => { let r=mini?'<g stroke-width=".8">':'<g>'; for (let i=oben?13:0; i<Math.min(p.extras, oben?26:13); i++) { const a=P.extras[i%2], [x0,y]=EXTRAPLAETZE[i], x=h==='werkstatt' ? 592+(i%13%2?1:-1)*Math.ceil(i%13/2)*31 : x0, k = a==='bank'?.72:a==='boot'?.78:.85;
+      r += `<g transform="translate(${x-13} ${y-(a==='bank'?19:a==='boot'?21:33)}) scale(${k})" ${neu&&i===p.extras-1?'class="fresh"':''}>${EXTRAART[a]}</g>`; } return r+'</g>'; };
+  out += klein(EXTRAPLAETZE,true);
+  if (!s) out += '<g class="weicht"><path d="M600 372v-50M548 322h104v-46H548z"/>' + (mini?'':`<text x="600" y="305" text-anchor="middle" font-size="16" stroke="none" fill="#2d2a28">Bauplatz</text>`) + '</g>';
+  P.stufen.forEach((st,i) => { if (P.ersetzt ? i===s-1 : i<s) out += `<g class="${neu&&i===s-1&&!p.extras?'fresh':''} ${P.ersetzt&&s<3?'weicht':''}">${BILDER[h+'_'+(i+1)] ? `<image href="${BILDER[h+'_'+(i+1)]}" x="390" y="170" width="420" height="240"/>` : st}</g>`; });
+  if (vorschau && s<3) out += `<g class="next">${P.stufen[s]}</g>`;
+  return out + klein(EXTRAPLAETZE,false);
+}
+function buehne(c, ro){
+  const teile = [], n = h => c.aufgaben.filter(t=>t.hub===h&&!t.erledigt).length;
+  c.hubs.forEach(h => {
+    const LG = platz(c,h), [x,y,w] = LG.g, H = gebH(h), sub = h==='rathaus' ? '' : (n(h) ? n(h)+' offen' : '');
+    const tag = ro ? 'div' : 'a', href = ro ? '' : `href="#${h}" data-k="hub-${h}" aria-label="${G[h].name}${sub?', '+sub:''}"`;
+    teile.push(`<${tag} class="hub" data-hubel="${h}" draggable="false" ${href} style="left:${x-w/2}px;top:${y-H}px;width:${w}px;z-index:${y}">${gebArt(h)}</${tag}><div class="lab" data-hubel="${h}" style="left:${x}px;top:${y+4}px">${G[h].name}${ro?'':h==='uhrturm'?'<small id="turmZeit"></small>':sub?`<small>${sub}</small>`:''}</div>`);
+    if (LG.p) { const [px,py,pw] = LG.p, p = c.projekt[h];
+      teile.push(`<${tag} class="hub proj" data-hubel="${h}" data-proj="${h}" draggable="false" ${ro?'':`href="#${h}" data-k="proj-${h}" aria-label="${G[h].projekt}"`} style="left:${px-pw/2}px;top:${py-pw*240/420}px;width:${pw}px;z-index:${py-1}"><svg class="art" viewBox="390 170 420 240" aria-hidden="true"><rect x="${PBREIT[h][0]}" y="190" width="${PBREIT[h][1]-PBREIT[h][0]}" height="220" fill="transparent" stroke="none"/>${projSvg(h,p,{mini:true})}</svg></${tag}>`); }
+  });
+  c.deko.forEach(o => teile.push(dekoHtml(o, ro)));
+  return teile.join('');
+}
+const tiefe = y => .8 + .2*Math.min(1, Math.max(0, (y-HORIZONT)/(UNTEN-HORIZONT)));    // hinten 80 %, vorne 100 %
+const zVon = o => o.z ?? o.y;                                                            // weiter unten = weiter vorne
+function mass(o){ const d = dekoOf(o.art), h = d.h*tiefe(o.y); return { h, w:h*d.box[0]/d.box[1] }; }
+function dekoStil(o){ const m = mass(o); return `left:${o.x}px;top:${o.y}px;width:${m.w}px;height:${m.h}px;z-index:${Math.max(0,Math.min(3900,1000+zVon(o)))}`; }
+const dekoHtml = (o,ro) => `<div class="obj ${o.flip?'flip':''} ${UI.sel===o.id?'sel':''} ${UI.neuObj===o.id?'new':''}" data-obj="${o.id}" ${ro?'':`data-k="obj-${o.id}" tabindex="0" role="button" aria-label="${TEXTE.deko[o.art]}, auswählen"`} style="${dekoStil(o)}">${dekoArt(o.art)}</div>`;
+
+const aufgabeZeile = (t,sub) => `<div class="task" data-task="${t.id}"><input type="checkbox" class="check" data-act="ab" data-id="${t.id}" data-k="ab-${t.id}" aria-label="${esc(t.titel)} abhaken"><span><button type="button" class="tt" data-act="aendern" data-id="${t.id}" data-k="t-${t.id}" title="Aufgabe bearbeiten">${esc(t.titel)}</button><span class="small soft">${sub}</span></span></div>`;
+const erledigtZeile = (t,ro) => `<div class="task done">${ro?'':`<input type="checkbox" class="check" checked data-act="auf" data-id="${t.id}" data-k="ab-${t.id}" aria-label="${esc(t.titel)} wieder öffnen" title="Wieder öffnen">`}<span><span class="tt">${esc(t.titel)}</span><span class="small soft">${G[t.hub].name}</span></span></div>`;
+const abgabeZeile = c => c.abgabe ? `<div class="foot"><span class="soft">Abgabe</span><strong>${datumLang(c.abgabe)}</strong></div>` : '';
+
+function vStadt(c){
+  const ro = !!c.fertig, bauen = route==='bauen' && !ro;
+  const tabs = `<nav class="tabs" aria-label="Seitenleiste"><a href="#stadt" data-k="tab1" class="${bauen?'':'on'}" ${bauen?'':'aria-current="page"'}>Aufgaben</a><a href="#bauen" data-k="tab2" class="${bauen?'on':''}" ${bauen?'aria-current="page"':''}>Bauen</a></nav>`;
+  const side = ro ? seiteFertig(c) : tabs + (bauen ? seiteBauen(c) : seiteAufgaben(c));
+  return kopfStadt(c) + `<main class="split"><section class="cityarea ${ro?'ro':''} ${UI.pick?'placing':''}" id="city" aria-label="Stadt" ${UI.pick?'tabindex="0" data-k="city"':''}>
+    <div class="bg" id="bgBoden" style="background:var(--ground)"></div>
+    ${ro?`<div class="badge">Abgeschlossen am ${datumText(c.fertig,{day:'numeric',month:'long',year:'numeric'})}</div>`:''}
+    <div class="stage" id="stage">${WEGE}${buehne(c,ro)}</div></section><aside aria-label="${bauen?'Bauen':'Aufgaben'}">${side}</aside></main>`;
+}
+const ideen = c => TEXTE.vorschlaege[c.art].filter(([h,t]) => c.hubs.includes(h) && !c.ideenWeg.includes(t));
+const ideenListe = c => ideen(c).map(([h,t]) => `<div class="idea"><span><span class="tt">${t}</span><span class="small soft">${G[h].name}</span></span><button type="button" class="btn" data-act="idee" data-hub="${h}" data-titel="${esc(t)}" aria-label="${esc(t)} hinzufügen">Hinzufügen</button><button type="button" class="x" data-act="ideeWeg" data-titel="${esc(t)}" aria-label="${esc(t)} entfernen" title="Entfernen">×</button></div>`).join('');
+function seiteAufgaben(c){
+  const o = offen(c), idee = ideen(c), leerStart = !c.aufgaben.length; let h = '';
+  if (o.length) {
+    h += `<div><h1>Als Nächstes</h1>${o.slice(0,4).map(t => aufgabeZeile(t, G[t.hub].name + (t.termin?', '+datumText(t.termin):''))).join('')}</div>`;
+    h += `<button type="button" class="btn main" data-act="neu" data-k="neu">Neue Aufgabe</button><a class="btn" href="#rathaus" data-k="rh">Alle Aufgaben im Rathaus</a>`;
+    if (idee.length) h += UI.ideenAuf ? `<div><h2 style="font-size:16px">Vorschläge</h2>${ideenListe(c)}<button type="button" class="link" data-act="ideenToggle" data-k="it">Vorschläge ausblenden</button></div>` : `<button type="button" class="link" data-act="ideenToggle" data-k="it">Vorschläge zeigen (${idee.length})</button>`;
+  } else {
+    if (idee.length && !c.ideenAus) h += `<div><h1>${leerStart?'Womit möchtest du anfangen?':'Alles erledigt'}</h1>${ideenListe(c)}<button type="button" class="link" data-act="ideenAus" data-k="it">Vorschläge ausblenden</button></div>`;
+    else h += `<div><h1>${leerStart?'Noch keine Aufgaben':'Alles erledigt'}</h1>${idee.length?`<button type="button" class="link" data-act="ideenAus" data-k="it">Vorschläge zeigen</button>`:''}</div>`;
+    h += `<button type="button" class="btn main" data-act="neu" data-k="neu">Eigene Aufgabe anlegen</button>` + (leerStart?'':`<a class="btn" href="#rathaus">Alle Aufgaben im Rathaus</a>`);
+  }
+  return h + abgabeZeile(c);
+}
+function seiteBauen(c){
+  return `<h1 class="sr">Bauen</h1><div class="shop">${WERTE.deko.map(d => { const fehlt = d.preis-c.muenzen;
+    return `<button type="button" class="item ${fehlt>0?'short':''} ${UI.pick===d.id?'on':''}" data-item="${d.id}" data-k="item-${d.id}" aria-pressed="${UI.pick===d.id}"><span class="pic">${dekoArt(d.id)}</span><b>${TEXTE.deko[d.id]}</b><span class="small soft">${muenzText(d.preis)}</span></button>`; }).join('')}</div>
+    <p class="small" id="bauHinweis" aria-live="polite" style="min-height:20px">${UI.pick ? 'Klicke auf einen freien Platz in der Stadt.' : ''}</p>
+    ${c.hubs.length<HUBS.length ? '<a href="#stadt-bearbeiten" style="font-weight:600">Gebäude ergänzen</a>' : ''}`;
+}
+function seiteFertig(c){
+  const e = erledigt(c);
+  return `<div style="padding-top:18px"><h1>${esc(c.name)}</h1><p class="soft">${e.length} ${e.length===1?'Aufgabe':'Aufgaben'} erledigt</p></div><div>${e.map(t=>erledigtZeile(t,true)).join('')}</div>`;
+}
+
+/* Bühne an die Fläche anpassen */
+let SK = 1;
+function skaliere(){
+  const a = $('city'); if (!a) return; const w=a.clientWidth, h=a.clientHeight; if (!w||!h) return;
+  SK = Math.min(w/900, h/640); const ox=(w-900*SK)/2, oy=(h-640*SK)*.6, st=$('stage');
+  st.style.transform = `translate(${ox}px,${oy}px) scale(${SK})`;
+  st.style.fontSize = Math.max(14, 13/SK)+'px';
+  const b=(id,y,hh)=>{ $(id).style.top=(oy+y*SK)+'px'; $(id).style.height=hh; };
+  b('bgBoden',HORIZONT,h+'px');
+}
+new ResizeObserver(()=>{ if ($('city')) { skaliere(); if (UI.sel) zeigeWerkzeuge(); } }).observe($('app'));
+
+/* ---------- 7 bis 12 Viertel mit Projekt ---------- */
+function vViertel(h){
+  const c = stadt(), g = G[h], p = c.projekt[h], fertig = p.stufe===3, preis = fertig ? 1 : kosten(c,h)[p.stufe], hab = c.extra[h], voll = fertig && p.extras>=EXTRAPLAETZE.length, ok = hab>=preis && !voll;
+  const titel = fertig ? g.fertig : p.stufe ? `${g.projekt}, Stufe ${p.stufe} von 3` : `${g.projekt}, noch nicht begonnen`;
+  const off = offen(c).filter(t=>t.hub===h), erl = erledigt(c).filter(t=>t.hub===h), [gw,gh,gi] = GEB[h], k = 312/gw;
+  return kopfZurueck(c, kopfWaehrung(c,h)) + `<main class="split"><section class="quarter ${UI.stumm?'stumm':''}" aria-label="Viertel ${g.name}">
+    <div class="scene"><svg class="art" role="img" aria-label="${g.name}, daneben: ${titel}" viewBox="0 0 840 440">
+      <g transform="translate(36 ${352-(gh-2)*k}) scale(${k})">${BILDER[h]?`<image href="${BILDER[h]}" width="${gw}" height="${gh}"/>`:gi}</g>${projSvg(h,p,{vorschau:true,neu:UI.frisch===h})}</svg></div>
+    <div class="project"><div><div class="bars" role="img" aria-label="${p.stufe} von 3 Stufen gebaut">${[1,2,3].map(i=>`<i class="${i<=p.stufe?'on':''}"></i>`).join('')}</div>
+      ${voll?'<p class="soft">Hier ist jetzt jeder Platz belegt.</p>':''}</div>
+      <button type="button" class="btn ${ok?'main':''}" data-act="investieren" data-hub="${h}" data-k="inv" ${ok?'':'disabled'}>${fertig ? `Kleines Extra für ${menge(h,1)}` : `${menge(h,preis)} investieren`}</button></div></section>
+    <aside class="pad"><h1 class="big">${g.name}</h1><div><h2 style="font-size:16px">Offene Aufgaben</h2>${off.map(t=>aufgabeZeile(t,lohnText(t)+(t.termin?'<br>'+datumText(t.termin):''))).join('') || '<p class="soft" style="padding:8px 0">Gerade nichts offen.</p>'}</div>
+      <button type="button" class="btn" data-act="neu" data-hub="${h}" data-k="neu">Neue Aufgabe für ${g.fuer}</button>
+      <div class="foot" style="display:block">${erl.length ? `<button type="button" class="link" data-act="erledigtToggle" data-k="et" aria-expanded="${UI.erledigtAuf}">Hier erledigt: ${erl.length}</button>${UI.erledigtAuf?erl.map(t=>erledigtZeile(t)).join(''):''}` : '<span class="soft">Hier erledigt: 0</span>'}</div></aside></main>`;
+}
+
+/* ---------- 4 Rathaus ---------- */
+function vRathaus(c){
+  if (UI.filter!=='alle' && !c.hubs.includes(UI.filter)) UI.filter = 'alle';
+  const aufg = c.hubs.filter(h=>h!=='uhrturm'), f = UI.filter, passt = t => f==='alle'||t.hub===f;
+  const off = offen(c).filter(passt), erl = erledigt(c).filter(passt), ges = c.aufgaben.length, erlA = c.aufgaben.filter(t=>t.erledigt).length;
+  const chip = (k,n) => `<button type="button" class="chip round ${f===k?'on':''}" data-act="filter" data-hub="${k}" data-k="f-${k}" aria-pressed="${f===k}">${n}</button>`;
+  const zeile = (t,done) => { const l=lohn(t); return `<tr data-task="${t.id}" class="${done?'done':''}"><td><input type="checkbox" class="check" ${done?'checked':''} data-act="${done?'auf':'ab'}" data-id="${t.id}" data-k="ab-${t.id}" aria-label="${esc(t.titel)} ${done?'wieder öffnen':'abhaken'}"></td>
+    <td>${done?`<span class="tt">${esc(t.titel)}</span>`:`<button type="button" class="tt" data-act="aendern" data-id="${t.id}" data-k="t-${t.id}" title="Aufgabe bearbeiten">${esc(t.titel)}</button>`}</td><td>${G[t.hub].name}</td><td>${t.termin?datumText(t.termin,{weekday:'short',day:'numeric',month:'short'}):'<span class="soft">ohne Termin</span>'}</td><td>${TEXTE.dauerKurz[t.d-1]}</td><td style="white-space:nowrap">${muenzText(l.m)}${l.x?'<br>'+menge(t.hub,l.x):''}</td></tr>`; };
+  return kopfZurueck(c, kopfWaehrung(c)) + `<main class="split hallgrid"><section class="hall">
+    <div class="row between"><h1 class="big">Rathaus</h1><button type="button" class="btn main" data-act="neu" data-k="neu">Neue Aufgabe</button></div>
+    <div class="row" role="group" aria-label="Nach Gebäude filtern">${chip('alle','Alle')}${aufg.filter(h=>h!=='rathaus').map(h=>chip(h,G[h].name)).join('')}${c.aufgaben.some(t=>t.hub==='rathaus')?chip('rathaus','Rathaus'):''}</div>
+    ${off.length||(UI.erledigtAuf&&erl.length) ? `<div class="scroll"><table class="list" style="min-width:560px"><thead><tr><th style="width:34px"><span class="sr">Erledigt</span></th><th>Aufgabe</th><th style="width:16%">Gebäude</th><th style="width:16%">Termin</th><th style="width:15%">Dauer</th><th style="width:22%">Belohnung</th></tr></thead><tbody>${off.map(t=>zeile(t)).join('')}${UI.erledigtAuf?erl.map(t=>zeile(t,true)).join(''):''}</tbody></table></div>` : `<p class="soft">${f==='alle'?'Keine offenen Aufgaben.':`Keine offenen Aufgaben für ${G[f].fuer}.`}</p>`}
+    ${erl.length?`<button type="button" class="link" data-act="erledigtToggle" data-k="et" style="align-self:flex-start">Erledigte Aufgaben ${UI.erledigtAuf?'ausblenden':'zeigen'} (${erl.length})</button>`:''}</section>
+    <aside class="hallside" aria-label="Kalender und Fortschritt">${kalender(c)}
+      <div><h2 style="font-size:18px;margin-bottom:6px">${erlA} von ${ges} ${ges===1?'Aufgabe':'Aufgaben'} erledigt</h2>${aufg.filter(h=>h!=='rathaus'||c.aufgaben.some(t=>t.hub==='rathaus')).map(h => { const a=c.aufgaben.filter(t=>t.hub===h), e=a.filter(t=>t.erledigt).length; return `<div class="prog"><span>${G[h].name}</span><span class="bar"><i style="width:${a.length?100*e/a.length:0}%"></i></span><span class="soft" style="text-align:right">${e} von ${a.length}</span></div>`; }).join('')}</div></aside></main>`;
+}
+function kalender(c){
+  if (!UI.monat) UI.monat = (offen(c).find(t=>t.termin>=heute())?.termin || heute()).slice(0,7);
+  const [j,m] = UI.monat.split('-').map(Number), erster = new Date(j,m-1,1,12), start = new Date(j,m-1,1-((erster.getDay()+6)%7),12);
+  const wochen = Math.ceil(((erster.getDay()+6)%7 + new Date(j,m,0).getDate())/7), off = offen(c); let zeilen = '';
+  for (let w=0; w<wochen; w++) { zeilen += '<tr>'; for (let i=0;i<7;i++) { const d=new Date(start); d.setDate(start.getDate()+w*7+i); const s=iso(d), l=off.filter(t=>t.termin===s), ab=c.abgabe===s, tm=c.termine.filter(e=>e.datum===s), alle=[...(ab?[['due','Abgabe']]:[]),...tm.map(e=>[e.art==='deadline'?'due':'note',e.titel]),...l.map(t=>['',t.titel])];
+      zeilen += `<td><button type="button" data-act="tag" data-tag="${s}" data-k="d-${s}" aria-label="${esc([datumLang(s),...alle.map(a=>a[1])].join(', '))}" aria-pressed="${UI.tag===s}" class="${d.getMonth()!==m-1?'out':''} ${s===heute()?'today':''} ${UI.tag===s?'sel':''}"><span>${d.getDate()}${alle.length>1?` <span class="soft">+${alle.length-1}</span>`:''}</span>${alle.length?`<span class="ev ${alle[0][0]}">${esc(alle[0][1])}</span>`:''}</button></td>`; } zeilen += '</tr>'; }
+  return `<div><div class="row between" style="margin-bottom:4px;flex-wrap:nowrap"><h2 style="font-size:18px">${erster.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</h2><span class="row" style="gap:6px"><button type="button" class="arrow" data-act="monat" data-n="-1" data-k="m-" aria-label="Voriger Monat">‹</button><button type="button" class="arrow" data-act="monat" data-n="1" data-k="m+" aria-label="Nächster Monat">›</button></span></div>
+    <table class="cal"><thead><tr>${['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${zeilen}</tbody></table>${c.abgabe?`<div class="foot" style="margin-top:8px"><span>Abgabe</span><strong>${datumLang(c.abgabe)}</strong></div>`:''}</div>`;
+}
+
+/* ---------- 9 Uhrturm ---------- */
+function vUhrturm(c){
+  return kopfZurueck(c) + `<main class="clock"><svg class="art" viewBox="0 0 260 560" aria-hidden="true"><path d="M50 550V170h160v380zM30 170 130 20l100 150zM98 550v-80a32 32 0 0 1 64 0v80zM50 380h160"/><circle cx="130" cy="275" r="66"/><path d="M130 219v10M130 321v10M74 275h10M176 275h10" fill="none"/><path id="zGross" d="M130 275v-46" stroke-width="2.4"/><path id="zKlein" d="M130 275v-30" stroke-width="3.6"/></svg>
+    <div><h1 class="big">Uhrturm</h1>${UI.rad ? `<div class="rad" id="rad" tabindex="0" data-k="rad" role="spinbutton" aria-label="Minuten" aria-valuemin="1" aria-valuemax="${WERTE.timerMax}" aria-valuenow="${S.timer.min}"><div class="band">${Array.from({length:WERTE.timerMax},(_,i)=>`<div data-min="${i+1}" class="${i+1===S.timer.min?'on':''}">${String(i+1).padStart(2,'0')}</div>`).join('')}</div></div>` : `<button type="button" class="time" id="zeit" data-act="tRad" data-k="zeit" title="Zeit einstellen"></button>`}<div class="row" role="group" aria-label="Länge">${TEXTE.timer.map((n,i)=>`<button type="button" class="chip ${S.timer.min===WERTE.timer[i]?'on':''}" data-act="tModus" data-min="${WERTE.timer[i]}" data-k="tm${i}" aria-pressed="${S.timer.min===WERTE.timer[i]}">${n}</button>`).join('')}</div>
+    <div class="row"><button type="button" class="btn main" id="tStart" data-act="tStart" data-k="tstart" style="min-width:140px;min-height:50px"></button><button type="button" class="btn" data-act="tReset" data-k="treset" style="min-height:50px;font-weight:400">Zurücksetzen</button><button type="button" class="link" data-act="tTon" data-k="tton" aria-pressed="${S.timer.ton}" style="padding:0 8px">${S.timer.ton?'Gong an':'Gong aus'}</button></div><p class="soft" id="tInfo" aria-live="polite" style="min-height:22px"></p></div></main>`;
+}
+/* Zeit einstellen: Rad (scrollen, Zahl anklicken oder Pfeiltasten) */
+const RADH = 72;
+function stelle(min){ const t=S.timer; gongWeg(); t.min=Math.min(WERTE.timerMax,Math.max(1,min)); t.rest=t.min*60; t.ende=null; save(); }
+function radZeigen(min){ const e=$('rad'); if (!e) return; e.setAttribute('aria-valuenow',min); e.querySelector('.on')?.classList.remove('on'); e.firstElementChild.children[min-1].classList.add('on');
+  document.querySelectorAll('[data-act=tModus]').forEach(b=>{ const on=+b.dataset.min===min; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
+let radPos = 0, radRuhe = 0;                                            // Position in Minuten, darf beim Drehen zwischen zwei Zahlen liegen
+function radSetze(p, sanft){
+  const e=$('rad'); if (!e) return; radPos=Math.min(WERTE.timerMax-1,Math.max(0,p)); const b=e.firstElementChild;
+  b.classList.toggle('sanft',!!sanft); b.style.transform=`translateY(${-radPos*RADH}px)`;
+  const min=Math.round(radPos)+1; if (min!==S.timer.min) { stelle(min); radZeigen(min); }
+}
+const radEinrasten = () => radSetze(Math.round(radPos), true);
+document.addEventListener('wheel', e => {                               // Mausrad und Trackpad
+  if (!e.target.closest?.('#rad')) return; e.preventDefault(); clearTimeout(radRuhe);
+  radSetze(radPos + e.deltaY*(e.deltaMode===1?24:e.deltaMode===2?216:1)/RADH); radRuhe=setTimeout(radEinrasten,130);
+}, {passive:false});
+function zieheRad(e){                                                    // mit gedrückter Maus oder Finger ziehen; Klick springt zur Zahl
+  const sy=e.clientY, start=radPos; let los=false, letzteY=sy, letzteT=e.timeStamp, tempo=0; clearTimeout(radRuhe); $('rad').focus({preventScroll:true}); e.preventDefault();
+  folge(e, ev => { if (!los&&Math.abs(ev.clientY-sy)<4) return; los=true; tempo=(ev.clientY-letzteY)/Math.max(1,ev.timeStamp-letzteT); letzteY=ev.clientY; letzteT=ev.timeStamp; radSetze(start-(ev.clientY-sy)/RADH); },
+    ev => { klickSperre=true; setTimeout(()=>klickSperre=false,50); const r=$('rad')?.getBoundingClientRect(); if (!r) return;
+      if (!los) radSetze(Math.round(start)+Math.floor((sy-r.top)/RADH)-1,true); else { if (ev.timeStamp-letzteT<60) radPos-=tempo*110/RADH; radEinrasten(); } });
+}
+
+/* Gong: weicher Kirchturmklang, im Browser erzeugt (keine Tondatei). Er wird beim Start fest
+   eingeplant, damit er auch pünktlich kommt, wenn der Tab im Hintergrund liegt. */
+let ton = null, gong = null;
+function glockenschlag(ctx, ziel, wann, laut){
+  return [[.5,.55,6.5],[1,1,5],[1.2,.5,3.6],[1.5,.28,2.8],[2,.42,2.4],[2.67,.14,1.4],[3,.1,1.1]].map(([f,l,dauer]) => { const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=WERTE.gong.ton*f;
+    g.gain.setValueAtTime(0,wann); g.gain.linearRampToValueAtTime(laut*l/2,wann+.03); g.gain.exponentialRampToValueAtTime(.0001,wann+dauer); o.connect(g).connect(ziel); o.start(wann); o.stop(wann+dauer+.05); return o; });
+}
+function laeuten(ctx, wann, schlaege){ const o=[]; for (let i=0;i<schlaege;i++) o.push(...glockenschlag(ctx,ctx.destination,wann+i*WERTE.gong.abstand,WERTE.gong.lautstaerke*(i?1:.6))); return o; }   // erster Schlag leiser
+function tonBereit(){ try { ton = ton || new (window.AudioContext||window.webkitAudioContext)(); if (ton.state!=='running') ton.resume(); } catch(e) {} return ton; }
+function gongWeg(){ gong?.klang.forEach(o=>{ try { o.stop(); } catch(e) {} }); gong=null; }
+function gongPlanen(){ gongWeg(); const t=S.timer; if (!t.ton||!t.ende||!tonBereit()) return; const wann=ton.currentTime+Math.max(.05,(t.ende-Date.now())/1000); gong={ wann, klang:laeuten(ton,wann,WERTE.gong.schlaege) }; }
+function gongFaellig(){ if (!S.timer.ton||!ton) return; if (gong && ton.state==='running' && Math.abs(ton.currentTime-gong.wann)<3) return; gongWeg(); gong={ wann:ton.currentTime, klang:laeuten(ton,ton.currentTime+.05,WERTE.gong.schlaege) }; }
+document.addEventListener('pointerdown', () => { if (S.timer.ende && !gong) gongPlanen(); });   // nach dem Neuladen wieder einplanen
+function timerRest(){ const t=S.timer; return t.ende ? Math.max(0, Math.ceil((t.ende-Date.now())/1000)) : t.rest; }
+function timerZeigen(){
+  const t = S.timer; if (t.ende && Date.now()>=t.ende) { const eben=Date.now()-t.ende<60000; t.ende=null; t.rest=0; save(); if (eben) { gongFaellig(); if (route!=='uhrturm') toast('Die Zeit ist um.'); } }
+  const r = timerRest(), txt = `${String(Math.floor(r/60)).padStart(2,'0')}:${String(r%60).padStart(2,'0')}`, setz=(id,v)=>{ const e=$(id); if (e && e.textContent!==v) e.textContent=v; };
+  setz('zeit',txt); setz('tStart', t.ende?'Pause':'Start'); setz('tInfo', r===0 ? 'Die Zeit ist um.' : ''); setz('turmZeit', t.ende ? txt : r===0 ? 'Zeit ist um' : ''); if ($('zeit')) $('zeit').disabled=!!t.ende;
+  const d=new Date(); $('zGross')?.setAttribute('transform',`rotate(${d.getMinutes()*6} 130 275)`); $('zKlein')?.setAttribute('transform',`rotate(${(d.getHours()%12)*30+d.getMinutes()/2} 130 275)`);
+}
+setInterval(timerZeigen, 500);
+
+/* =====================================================================
+   6  DIALOGE
+   ===================================================================== */
+const dlg = $('dlg'); let F = null, dlgZu = null;
+function zeigeDialog(html, zu){ dlgZu = zu||null; dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+dlg.addEventListener('close', () => { if (UI.tag) { UI.tag=null; render(); } const f=dlgZu; dlgZu=null; if (f) f(); });
+dlg.addEventListener('click', e => { if (e.target===dlg && !dlg.querySelector('form')) dlg.close(); });
+
+/* 5 Neue Aufgabe (auch zum Bearbeiten) */
+function aufgabeDialog(o){
+  const c = stadt(), t = o.id ? c.aufgaben.find(x=>x.id===o.id) : null, wahl = c.hubs.filter(h=>PROJEKTHUBS.includes(h)).concat('rathaus');
+  F = t ? { id:t.id, hub:t.hub, d:t.d, u:t.u } : { hub:o.hub||wahl[0], d:o.d||3, u:o.u||3, idee:o.idee };
+  zeigeDialog(`<form data-form="aufgabe" autocomplete="off"><h1 id="dlgTitle">${t?'Aufgabe bearbeiten':o.kalender?'Neuer Eintrag':'Neue Aufgabe'}</h1>${o.kalender?(UI.tag?tagListe(UI.tag):'')+artKnoepfe('aufgabe',true):''}
+    <div class="fields"><label class="field">Was steht an?<input id="aTitel" name="titel" maxlength="100" required value="${esc(t?t.titel:o.titel||'')}"></label><label class="field"><span>Termin (freiwillig)</span><input id="aTermin" name="termin" type="date" value="${t?t.termin:o.termin||''}"></label></div>
+    <div role="group" aria-label="Gebäude"><p style="font-weight:600;margin-bottom:6px">Wohin gehört sie?</p><div class="row" style="gap:8px">${wahl.map(h=>`<button type="button" class="chip ${h===F.hub?'on':''}" data-act="fHub" data-hub="${h}" aria-pressed="${h===F.hub}">${G[h].name}</button>`).join('')}</div><p class="small soft" id="fHubInfo" style="margin-top:6px"></p></div>
+    ${[['d','Wie lange dauert sie?',TEXTE.dauer,'schnell erledigt','dauert länger'],['u','Wie viel Überwindung kostet sie dich?',TEXTE.ueberwindung,'geht leicht von der Hand','muss mich stark aufraffen']].map(([k,q,w,a,b])=>`<label><span class="row between"><span style="font-weight:600">${q}</span><span id="w_${k}">${w[F[k]-1]}</span></span><input type="range" id="r_${k}" data-regler="${k}" min="1" max="5" step="1" value="${F[k]}" aria-valuetext="${w[F[k]-1]}"><span class="ends"><span>${a}</span><span>${b}</span></span></label>`).join('')}
+    <div class="row"><button class="btn main" type="submit">${t?'Speichern':'Aufgabe anlegen'}</button><button type="button" class="link" data-act="zu" style="padding:0 10px">Abbrechen</button>${t?'<button type="button" class="link pushright" data-act="aufgabeLoeschen">Aufgabe löschen</button>':''}</div></form>`);
+  hubInfo(); $('aTitel').focus(); if (t||o.idee) $('aTitel').select();
+}
+const hubInfo = () => { $('fHubInfo').textContent = F.hub==='rathaus' ? 'Für Allgemeines. Bringt nur Münzen.' : ''; };
+
+/* Fenster im Kalender: vier Arten, zwischen denen man hin und her wechseln kann */
+const artKnoepfe = (aktiv, mitAufgabe) => `<div class="row" role="group" aria-label="Art" style="gap:8px">${Object.entries({...TEXTE.eintrag, ...(mitAufgabe?{aufgabe:'Aufgabe'}:{})}).map(([k,n])=>`<button type="button" class="chip ${k===aktiv?'on':''}" data-act="fArt" data-art="${k}" aria-pressed="${k===aktiv}">${n}</button>`).join('')}</div>`;
+function tagListe(datum){ const c=stadt(), z=(act,id,titel,art)=>`<button type="button" class="dayitem" data-act="${act}" data-id="${id}"><span>${esc(titel)}</span><small>${art}</small></button>`;
+  const l=c.termine.filter(e=>e.datum===datum).map(e=>z('eintrag',e.id,e.titel,TEXTE.eintrag[e.art])).concat(offen(c).filter(t=>t.termin===datum).map(t=>z('aendern',t.id,t.titel,'Aufgabe'))); return l.length?`<div class="day">${l.join('')}</div>`:''; }
+function eintragDialog(o){
+  const e = o.id ? stadt().termine.find(x=>x.id===o.id) : null; F = { ...(o.merk||{}), id:e?.id, art:e?e.art:o.art||'termin' };
+  zeigeDialog(`<form data-form="eintrag" autocomplete="off"><h1 id="dlgTitle">${e?'Eintrag bearbeiten':'Neuer Eintrag'}</h1>${e?'':tagListe(UI.tag||o.datum)}${artKnoepfe(F.art,!e)}
+    <div class="fields"><label class="field">Was steht an?<input id="aTitel" name="titel" maxlength="100" required value="${esc(e?e.titel:o.titel||'')}"></label><label class="field"><span>Datum</span><input id="aTermin" name="datum" type="date" required value="${e?e.datum:o.datum}"></label></div>
+    <div class="row"><button class="btn main" type="submit">Speichern</button><button type="button" class="link" data-act="zu" style="padding:0 10px">Abbrechen</button>${e?'<button type="button" class="link pushright" data-act="eintragLoeschen">Löschen</button>':''}</div></form>`);
+  $('aTitel').focus();
+}
+
+/* 6 Aufgabe angelegt: Karte ohne Klick, verschwindet von allein. Bleibt stehen, solange die Maus darauf liegt. */
+let lohnT = 0;
+const lohnWeg = () => { clearTimeout(lohnT); $('lohn').innerHTML=''; };
+function lohnKarte(t){
+  const l = lohn(t); clearTimeout(lohnT);
+  $('lohn').innerHTML = `<div class="karte"><strong style="font-size:19px">Aufgabe angelegt</strong><p style="overflow-wrap:anywhere">${esc(t.titel)}</p><div class="gain"><strong>${curIcon('muenze')}${muenzText(l.m)}</strong>${l.x?`<strong>${curIcon(t.hub)}${menge(t.hub,l.x)}</strong>`:''}</div><button type="button" class="link" data-act="aendern" data-id="${t.id}">Ändern</button></div>`;
+  lohnT = setTimeout(lohnWeg, WERTE.karteSekunden*1000);
+}
+$('lohn').addEventListener('pointerenter', () => clearTimeout(lohnT)); $('lohn').addEventListener('pointerleave', () => { lohnT=setTimeout(lohnWeg,1000); });
+const frage = (titel,text,act,label) => zeigeDialog(`<div class="stack"><h1 id="dlgTitle">${titel}</h1><p>${text}</p><div class="row"><button type="button" class="btn main" data-act="${act}">${label}</button><button type="button" class="link" data-act="zu" autofocus style="padding:0 10px">Abbrechen</button></div></div>`);
+function einstellungen(){
+  zeigeDialog(`<div class="stack"><h1 id="dlgTitle">Einstellungen</h1><p class="soft">${speicherOk?'Alles wird nur in diesem Browser gespeichert. Ein Backup sichert alle Städte als Datei.':'Dieser Browser erlaubt gerade kein Speichern. Sichere deinen Stand mit einem Backup.'}</p>
+    <div class="row"><button type="button" class="btn" data-act="export">Backup speichern</button><button type="button" class="btn" data-act="importWahl">Backup importieren</button></div><p class="small" id="setMsg" aria-live="polite"></p>
+    <div class="row between" style="border-top:1.5px solid var(--line);padding-top:14px"><button type="button" class="link" data-act="allesFrage">Alles löschen und neu beginnen</button><button type="button" class="btn main" data-act="zu">Schließen</button></div></div>`);
+}
+async function exportieren(){
+  const msg = t => { const m=$('setMsg'); if (m) m.textContent = t; }, data = JSON.stringify(S,null,1), filename = `tiny-thesis-town-backup-${heute()}.json`;
+  if (window.claude?.use) {                                             // im veröffentlichten Artifact
+    const warte = new Promise(r=>setTimeout(()=>r(null),4000));
+    const dl = await Promise.race([Promise.resolve(claude.use('downloads')).catch(()=>null), warte]);
+    if (dl) { try { await dl.save({filename,data}); msg('Backup gespeichert.'); } catch(e) { msg('Backup wurde nicht gespeichert.'); } return; }
+    try { await navigator.clipboard.writeText(data); msg('Hier geht kein Download. Das Backup liegt in der Zwischenablage: in eine Textdatei einfügen und mit der Endung .json speichern.'); } catch(e) { msg('Das Backup ließ sich hier nicht speichern.'); }
+    return;
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  msg('Das Backup liegt in deinem Download-Ordner.');
+}
+let importDaten = null;
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value=''; if (!f) return;
+  let d = null; try { d = pruefe(JSON.parse(await f.text())); } catch(err) {}
+  if (!d || !d.staedte.length) { toast('Diese Datei ist kein passendes Backup.'); if ($('setMsg')) $('setMsg').textContent='Diese Datei ist kein passendes Backup.'; return; }
+  importDaten = d;
+  if (S.staedte.length) frage('Backup importieren?',`Das Backup enthält ${d.staedte.length} ${d.staedte.length===1?'Stadt':'Städte'}. Es ersetzt alles, was gerade hier gespeichert ist.`,'importJa','Ersetzen'); else importJa();
+};
+function importJa(){ S = importDaten; S.staedte.forEach(ordnen); importDaten=null; save(); dlg.close(); gehe('stadt'); toast('Backup geladen.'); }
+
+/* ---------- Rückmeldung mit „Rückgängig“ ---------- */
+function toast(text, rueck){
+  undo = rueck||null; clearTimeout(toastT); $('toast').innerHTML = `<span>${esc(text)}</span>${rueck?'<button type="button" data-act="undo">Rückgängig</button>':''}`;
+  toastT = setTimeout(()=>{ $('toast').innerHTML=''; undo=null; }, rueck?9000:4500);
+}
+
+/* =====================================================================
+   7  BEDIENUNG
+   ===================================================================== */
+const AKT = {
+  menu(){ UI.menu=!UI.menu; render(); },
+  zuNeu(){ gehe('neue-stadt'); }, zuBearbeiten(){ gehe('stadt-bearbeiten'); },
+  wechsel(b){ S.aktuell=+b.dataset.id; UI.menu=false; UI.sel=UI.pick=null; UI.filter='alle'; UI.ideenAuf=false; save(); $('toast').innerHTML=''; undo=null; route==='stadt'?render():gehe('stadt'); },
+  neu(b){ aufgabeDialog({ hub:b.dataset.hub || (route==='rathaus'&&UI.filter!=='alle'?UI.filter:''), termin:b.dataset.tag }); },
+  idee(b){ aufgabeDialog({ hub:b.dataset.hub, titel:b.dataset.titel, idee:b.dataset.titel }); },
+  aendern(b){ lohnWeg(); aufgabeDialog({ id:+b.dataset.id }); },
+  ideeWeg(b){ const c=stadt(), t=b.dataset.titel; c.ideenWeg.push(t); save(); render(); toast('Vorschlag entfernt.', ()=>{ c.ideenWeg=c.ideenWeg.filter(x=>x!==t); save(); render(); }); },
+  ideenToggle(){ UI.ideenAuf=!UI.ideenAuf; render(); },
+  ideenAus(){ const c=stadt(); c.ideenAus=!c.ideenAus; save(); render(); },
+  ab(b){ const c=stadt(), t=c.aufgaben.find(x=>x.id===+b.dataset.id); if (!t||t.erledigt) return; const text=abhaken(c,t); b.checked=true; b.closest('[data-task]').classList.add('leaving');
+    $('muenzen').textContent=muenzText(c.muenzen); if ($('extra')) $('extra').textContent=menge(route,c.extra[route]);
+    toast(`${text}`, ()=>{ wiederOeffnen(c,t); render(); }); setTimeout(()=>{ if (!dlg.open && !zieht) render(); else spaeter=true; }, matchMedia('(prefers-reduced-motion: reduce)').matches?0:450); },
+  auf(b){ const c=stadt(), t=c.aufgaben.find(x=>x.id===+b.dataset.id); if (!t) return; wiederOeffnen(c,t); render(); toast(`„${t.titel}“ ist wieder offen.`); },
+  erledigtToggle(){ UI.erledigtAuf=!UI.erledigtAuf; render(); },
+  filter(b){ UI.filter=b.dataset.hub; render(); },
+  monat(b){ const [j,m]=UI.monat.split('-').map(Number); UI.monat=iso(new Date(j,m-1+ +b.dataset.n,1,12)).slice(0,7); UI.tag=null; render(); },
+  tag(b){ UI.tag=b.dataset.tag; render(); eintragDialog({ datum:UI.tag }); },
+  fHub(b){ F.hub=b.dataset.hub; dlg.querySelectorAll('[data-act=fHub]').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); hubInfo(); },
+  eintrag(b){ eintragDialog({ id:+b.dataset.id }); },
+  fArt(b){ const art=b.dataset.art, o={ titel:$('aTitel').value, termin:$('aTermin').value, datum:$('aTermin').value }, war=!!$('r_d');
+    if (art==='aufgabe') { if (!war) aufgabeDialog({ ...o, kalender:true, hub:F.hub, d:F.d, u:F.u }); }
+    else if (war) eintragDialog({ ...o, art, merk:{ hub:F.hub, d:F.d, u:F.u } });
+    else { F.art=art; dlg.querySelectorAll('[data-act=fArt]').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); } },
+  eintragLoeschen(){ const c=stadt(), e=c.termine.find(x=>x.id===F.id); if (!e) return; c.termine=c.termine.filter(x=>x!==e); save(); dlg.close(); render(); toast('Eintrag gelöscht.', ()=>{ c.termine.push(e); save(); render(); }); },
+  aufgabeLoeschen(){ const c=stadt(), i=c.aufgaben.findIndex(t=>t.id===F.id); if (i<0) return; const [t]=c.aufgaben.splice(i,1); save(); dlg.close(); render(); toast(`„${t.titel}“ gelöscht.`, ()=>{ c.aufgaben.push(t); save(); render(); }); },
+  zu(){ dlg.close(); if (spaeter) { spaeter=false; } render(); },
+  investieren(b){ const c=stadt(), h=b.dataset.hub, p=c.projekt[h], fertig=p.stufe===3, preis=fertig?1:kosten(c,h)[p.stufe]; if (c.extra[h]<preis||(fertig&&p.extras>=EXTRAPLAETZE.length)) return;
+    c.extra[h]-=preis; if (fertig) p.extras++; else p.stufe++; save(); UI.frisch=h; UI.stumm=true; render();   // nach dem Bauen erst das Neue zeigen, nicht gleich die nächste Vorschau
+    toast(fertig?'Ein kleines Extra ist dazugekommen.':p.stufe===3?G[h].fertig+'.':`${G[h].projekt}: Stufe ${p.stufe} ist gebaut.`, ()=>{ c.extra[h]+=preis; if (fertig) p.extras--; else p.stufe--; save(); render(); }); },
+  einstellungen, export:exportieren, importWahl(){ $('importFile').click(); }, importJa,
+  allesFrage(){ frage('Alles löschen?','Alle Städte in diesem Browser werden gelöscht. Das lässt sich nicht rückgängig machen. Sichere sie vorher mit einem Backup, wenn du sie behalten möchtest.','allesJa','Alles löschen'); },
+  allesJa(){ S=leer(); save(); dlg.close(); $('toast').innerHTML=''; gehe('willkommen'); },
+  stadtLoeschen(){ const c=stadt(); frage('Stadt löschen?',`„${esc(c.name)}“ wird mit allen Aufgaben gelöscht. Das lässt sich nicht rückgängig machen.`,'stadtLoeschenJa','Stadt löschen'); },
+  stadtLoeschenJa(){ S.staedte=S.staedte.filter(c=>c.id!==S.aktuell); S.aktuell=(S.staedte.find(c=>!c.fertig)||S.staedte[0])?.id??null; save(); dlg.close(); gehe('stadt'); },
+  abschluss(){ const c=stadt(), n=offen(c).length; UI.menu=false; render(); frage('Arbeit abschließen?',`${n?`${n===1?'Eine Aufgabe ist':n+' Aufgaben sind'} noch offen. Das ist in Ordnung. `:''}Deine Stadt bleibt danach so stehen, wie sie jetzt ist. Du kannst sie jederzeit wieder öffnen.`,'abschlussJa','Abschließen'); },
+  abschlussJa(){ const c=stadt(), e=erledigt(c).length, pr=PROJEKTHUBS.filter(h=>c.hubs.includes(h)&&c.projekt[h].stufe===3).length; c.fertig=heute(); UI.sel=UI.pick=null; save(); $('toast').innerHTML=''; undo=null; gehe('stadt');
+    zeigeDialog(`<div class="stack"><h1 id="dlgTitle">Geschafft</h1><p style="font-size:17px">„${esc(c.name)}“ ist abgeschlossen. Diese Stadt steht für ${e} erledigte ${e===1?'Aufgabe':'Aufgaben'}${pr?` und ${pr} ${pr===1?'fertiges Projekt':'fertige Projekte'}`:''}.</p><div class="row"><button type="button" class="btn main" data-act="zu" autofocus>Stadt ansehen</button><button type="button" class="btn" style="font-weight:400" data-act="zuNeu">Neue Stadt anlegen</button></div></div>`); },
+  reaktivieren(){ stadt().fertig=''; UI.menu=false; save(); render(); },
+  tModus(b){ UI.rad=false; stelle(+b.dataset.min); render(); },
+  tRad(){ const t=S.timer; if (t.ende) return; stelle(Math.ceil(t.rest/60)||t.min); UI.rad=true; render(); $('rad').focus(); },
+  tStart(){ const t=S.timer; if (t.ende) { t.rest=timerRest(); t.ende=null; gongWeg(); } else { if (!t.rest) t.rest=t.min*60; t.ende=Date.now()+t.rest*1000; gongWeg(); gongPlanen(); } save(); if (UI.rad) { UI.rad=false; render(); } timerZeigen(); },
+  tReset(){ UI.rad=false; stelle(S.timer.min); render(); },
+  tTon(){ const t=S.timer; t.ton=!t.ton; save(); gongWeg(); if (t.ton && tonBereit()) { if (t.ende) gongPlanen(); laeuten(ton,ton.currentTime+.05,1); } render(); },   // beim Einschalten einmal zum Anhören
+  undo(){ const f=undo; undo=null; $('toast').innerHTML=''; if (f) f(); },
+  demo(){ beispiel(); },
+  vorne(){ ebene(1); }, hinten(){ ebene(-1); },
+  spiegeln(){ const o=objekt(UI.sel); o.flip=!o.flip; save(); render(); },
+  zurueck(){ zuruecklegen(objekt(UI.sel)); },
+};
+let spaeter = false, zieht = false;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (UI.menu && !e.target.closest('.menuwrap')) { UI.menu=false; if (!b) render(); else document.querySelector('.menu')?.remove(); }
+  if (UI.rad && !b) { if (!klickSperre && !e.target.closest('#rad')) { UI.rad=false; render(); } return; }
+  if (b && !b.disabled) { AKT[b.dataset.act](b); return; }
+});
+document.addEventListener('input', e => { const k=e.target.dataset?.regler; if (!k) return; F[k]=+e.target.value; const w=(k==='d'?TEXTE.dauer:TEXTE.ueberwindung)[F[k]-1]; $('w_'+k).textContent=w; e.target.setAttribute('aria-valuetext',w); });
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f=e.target, d=new FormData(f);
+  if (f.dataset.form==='aufgabe') {
+    const c=stadt(), titel=String(d.get('titel')).trim(), termin=String(d.get('termin')||''); if (!titel) { $('aTitel').value=''; $('aTitel').reportValidity(); return; }
+    if (F.id) { const t=c.aufgaben.find(x=>x.id===F.id), alt=lohnText(t); Object.assign(t,{titel,termin,hub:F.hub,d:F.d,u:F.u}); save(); dlg.close(); render(); const neu=lohnText(t); toast(neu===alt?'Gespeichert.':`Gespeichert. Neue Belohnung: ${neu}.`); }
+    else { const t={id:neueId(),titel,termin,hub:F.hub,d:F.d,u:F.u,erledigt:0,gutM:0,gutX:0}; c.aufgaben.push(t); if (F.idee) c.ideenWeg.push(F.idee); save(); dlg.close(); render(); lohnKarte(t); }
+  }
+  if (f.dataset.form==='eintrag') {
+    const c=stadt(), titel=String(d.get('titel')).trim(), datum=String(d.get('datum')); if (!titel) { $('aTitel').value=''; $('aTitel').reportValidity(); return; }
+    if (F.id) Object.assign(c.termine.find(x=>x.id===F.id),{titel,datum,art:F.art}); else c.termine.push({id:neueId(),titel,datum,art:F.art});
+    UI.monat=datum.slice(0,7); save(); dlg.close(); render();
+  }
+  if (f.dataset.form==='stadt') {
+    const name=String(d.get('name')).trim(), hubs=['rathaus',...d.getAll('hub')], werte={name,art:d.get('art'),abgabe:String(d.get('abgabe')||'')}; if (!name) { $('fName').value=''; $('fName').reportValidity(); return; }
+    if (route==='stadt-bearbeiten') { const c=stadt(), vorher=c.hubs; Object.assign(c,werte); c.hubs=HUBS.filter(h=>hubs.includes(h)||(vorher.includes(h)&&hubBenutzt(c,h))); HUBS.forEach(h=>{ if (!c.hubs.includes(h)) { delete c.lage[h]; delete c.nah[h]; } }); c.hubs.filter(h=>!vorher.includes(h)).forEach(h=>{ const l=hubPlatz(c,h,{x:0,y:0}); if (l) c.lage[h]=l; }); const n=raeumen(c); save(); gehe('stadt'); toast(n?'Gespeichert. Deko auf dem neuen Bauplatz ist zur Seite gerückt.':'Gespeichert.'); }
+    else { const c=neueStadt({...werte,hubs}); S.aktuell=c.id; UI.filter='alle'; UI.ideenAuf=false; save(); gehe('stadt'); }
+  }
+});
+
+/* ---------- Bauen: Platz finden, setzen, ziehen ---------- */
+const objekt = id => stadt().deko.find(o=>o.id===id);
+function sperrflaechen(c){ const r=[]; c.hubs.forEach(h => { const P=platz(c,h), [x,y,w]=P.g; r.push([x-w/2,y-gebH(h),x+w/2,y+40]); if (P.p) { const [px,py,pw]=P.p; r.push(pRand(h,[px,py,pw],.53)); } }); return r; }
+function frei(c,o){ const fuss=mass(o).w*.32; return !sperrflaechen(c).some(([a,b,x,y]) => o.x+fuss>a && o.x-fuss<x && o.y>b && o.y<y); }
+function rand(o){ o.y=Math.min(UNTEN,Math.max(HORIZONT+6,Math.round(o.y/8)*8)); const w=mass(o).w/2+2; o.x=Math.min(900-w,Math.max(w,Math.round(o.x/8)*8)); return o; }   // leichtes Einrasten, bleibt immer in der Stadt
+function punkt(e){ const r=$('stage').getBoundingClientRect(); return { x:(e.clientX-r.left)/SK, y:(e.clientY-r.top)/SK }; }
+function naechsterFreier(c,o){ let best=null; for (let y=HORIZONT+10;y<=UNTEN;y+=8) for (let x=8;x<900;x+=8) { const p=rand({...o,x,y}); if (!frei(c,p)) continue; const d=Math.hypot(p.x-o.x,p.y-o.y); if (!best||d<best.d) best={d,x:p.x,y:p.y}; } return best; }
+function raeumen(c){ let n=0; c.deko.forEach(o => { if (!frei(c,o)) { const p=naechsterFreier(c,o); if (p) { o.x=p.x; o.y=p.y; n++; } } }); return n; }
+const inStadt = e => { const a=$('city'); if (!a) return false; const r=a.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; };
+
+let geist = null;   // Vorschau beim Platzieren
+function zeigeGeist(p, dekoId){
+  const c=stadt(), o=rand({art:dekoId,x:p.x,y:p.y}), ok=frei(c,o); let g=$('geist');
+  if (!g) { $('stage').insertAdjacentHTML('beforeend','<div class="mark" id="marke"></div><div class="obj ghost" id="geist"></div>'); g=$('geist'); g.innerHTML=dekoArt(dekoId); }
+  g.style.cssText=dekoStil(o)+';z-index:4500'; g.classList.toggle('no',!ok); $('marke').style.cssText=`left:${o.x}px;top:${o.y}px;opacity:${ok?1:.3}`; geist={o,ok}; return geist;
+}
+function geistWeg(){ $('geist')?.remove(); $('marke')?.remove(); geist=null; }
+function waehle(id){
+  const c=stadt(), d=dekoOf(id); UI.sel=null;
+  if (c.muenzen<d.preis) { UI.pick=null; render(); $('bauHinweis').textContent='Dafür reichen deine Münzen noch nicht.'; return false; }
+  UI.pick = id; render(); return true;
+}
+function setze(p){
+  const c=stadt(), id=UI.pick, d=dekoOf(id); if (!id) return; const g=zeigeGeist(p,id);
+  if (!g.ok) { toast('Hier steht schon etwas. Such dir einen freien Platz.'); return; }
+  const o={id:neueId(),art:id,x:g.o.x,y:g.o.y,flip:false}; c.muenzen-=d.preis; c.deko.push(o); UI.pick=null; UI.neuObj=o.id; geist=null; save(); render();
+  toast(`${TEXTE.deko[id]} steht jetzt in deiner Stadt.`, ()=>zuruecklegen(o,true));
+}
+function zuruecklegen(o, still){
+  const c=stadt(); if (!c||!c.deko.includes(o)) return; const d=dekoOf(o.art); c.deko=c.deko.filter(x=>x!==o); c.muenzen+=d.preis; UI.sel=null; save(); render();
+  if (!still) toast(`${TEXTE.deko[o.art]} zurückgelegt, ${muenzText(d.preis)} zurück.`, ()=>{ if (c.muenzen<d.preis) { toast('Dafür reichen die Münzen nicht mehr.'); return; } c.muenzen-=d.preis; c.deko.push(o); save(); render(); });
+}
+function ebene(r){ const o=objekt(UI.sel), z=stadt().deko.filter(x=>x!==o).map(zVon); if (z.length) o.z = r>0 ? Math.max(...z)+1 : Math.min(...z)-1; save(); render(); }
+function auswaehlen(id){ UI.sel=id; UI.pick=null; if (route!=='bauen') { letzteRoute='bauen'; route='bauen'; location.hash='bauen'; } render(); }
+function zeigeWerkzeuge(){
+  document.querySelector('.tools')?.remove(); const o=objekt(UI.sel), el=o&&document.querySelector(`[data-obj="${o.id}"]`); if (!el) { UI.sel=null; return; }
+  const a=$('city'); a.insertAdjacentHTML('beforeend','<div class="tools" role="toolbar" aria-label="Objekt"><button type="button" data-act="vorne" data-k="w1">Nach vorne</button><button type="button" data-act="hinten" data-k="w2">Nach hinten</button><button type="button" data-act="spiegeln" data-k="w3">Spiegeln</button><button type="button" data-act="zurueck" data-k="w4">Zurücklegen</button></div>');
+  const t=a.querySelector('.tools'), r=el.getBoundingClientRect(), R=a.getBoundingClientRect(), w=t.offsetWidth, h=t.offsetHeight; let y=r.top-R.top-h-8; if (y<6) y=Math.min(R.height-h-8,r.bottom-R.top+8);
+  t.style.left=Math.min(R.width-w-8,Math.max(6,r.left-R.left+r.width/2-w/2))+'px'; t.style.top=y+'px';
+}
+/* Zeiger: aus dem Shop ziehen, in der Stadt ziehen oder klicken */
+document.addEventListener('pointerdown', e => {
+  if (e.button!==0) return;
+  if (e.target.closest('#rad')) return zieheRad(e);
+  const item=e.target.closest('[data-item]'); if (item) return zieheAusShop(e,item.dataset.item);
+  const pr=e.target.closest('a[data-proj]'); if (pr && !UI.pick) return zieheProj(e,pr);
+  const hb=e.target.closest('a[data-hubel]'); if (hb && !UI.pick) return zieheHub(e,hb.dataset.hubel);
+  const el=e.target.closest('[data-obj]'); if (el && el.id!=='geist' && !UI.pick && !stadt().fertig) return zieheObjekt(e,el);
+});
+let klickSperre = false;
+function folge(e,move,up){ const m=ev=>{ if (ev.pointerId===e.pointerId) move(ev); }, u=ev=>{ if (ev.pointerId!==e.pointerId) return; removeEventListener('pointermove',m); removeEventListener('pointerup',u); removeEventListener('pointercancel',u); up(ev, ev.type==='pointercancel'); };
+  addEventListener('pointermove',m); addEventListener('pointerup',u); addEventListener('pointercancel',u); }
+function zieheAusShop(e,id){
+  const sx=e.clientX, sy=e.clientY, d=dekoOf(id); let los=false, geht=true;
+  folge(e, ev => {
+    if (!los) { if (Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; los=true; zieht=true; geht=waehle(id); }
+    if (!geht) return; let f=$('fly');
+    if (inStadt(ev)) { f?.remove(); zeigeGeist(punkt(ev),id); }
+    else { geistWeg(); if (!f) { document.body.insertAdjacentHTML('beforeend',`<div id="fly" class="obj">${dekoArt(id)}</div>`); f=$('fly'); f.style.position='fixed'; f.style.height=d.h*SK+'px'; f.style.width=d.h*d.box[0]/d.box[1]*SK+'px'; } f.style.left=ev.clientX+'px'; f.style.top=ev.clientY+'px'; }
+  }, (ev,abbruch) => { zieht=false; $('fly')?.remove(); if (!los) return; klickSperre=true; setTimeout(()=>klickSperre=false,50); if (!geht) return;
+    if (!abbruch&&inStadt(ev)) { setze(punkt(ev)); if (UI.pick) { UI.pick=null; render(); } } else { UI.pick=null; render(); } });
+}
+document.addEventListener('dragstart', e => { if (e.target.closest?.('.hub,.obj')) e.preventDefault(); });
+document.addEventListener('click', e => { if (klickSperre && e.target.closest('.hub')) { e.preventDefault(); e.stopPropagation(); } }, true);   // nach dem Ziehen nicht öffnen
+function hubVerschieben(h,l){
+  const c=stadt(), alt=JSON.stringify([c.lage,c.deko]); if (!hubSetzen(c,h,l)) { render(); toast('Hier ist kein Platz.'); return; }
+  raeumen(c); save(); if (route!=='bauen') { letzteRoute='bauen'; route='bauen'; location.hash='bauen'; } render();
+  toast(`${G[h].name} verschoben.`, ()=>{ [c.lage,c.deko]=JSON.parse(alt); UI.sel=null; save(); render(); });
+}
+function projVerschieben(h,n){
+  const c=stadt(), alt=JSON.stringify([c.nah,c.deko]), m=projPlatz(c,h,leine(c,h,n)); if (!m) { render(); toast('Hier ist kein Platz.'); return; }
+  c.nah[h]=m; raeumen(c); save(); if (route!=='bauen') { letzteRoute='bauen'; route='bauen'; location.hash='bauen'; } render();
+  toast(`${G[h].projekt} verschoben.`, ()=>{ [c.nah,c.deko]=JSON.parse(alt); UI.sel=null; save(); render(); });
+}
+function zieheProj(e,el){                                                // Projekt folgt der Maus, bleibt aber wie an einer Leine beim Gebäude
+  const c=stadt(), h=el.dataset.proj, m=c.nah[h]||{x:0,y:0}, a=punkt(e), sx=e.clientX, sy=e.clientY; let los=false, n=m;
+  folge(e, ev => { if (!los) { if (Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; los=true; zieht=true; UI.sel=null; document.querySelector('.tools')?.remove(); document.body.classList.add('greift'); el.style.zIndex=3950; }
+    const p=punkt(ev); n=leine(c,h,{x:m.x+p.x-a.x,y:m.y+p.y-a.y}); el.style.translate=`${n.x-m.x}px ${n.y-m.y}px`;
+  }, (ev,abbruch) => { zieht=false; document.body.classList.remove('greift'); if (!los) return; klickSperre=true; setTimeout(()=>klickSperre=false,50); abbruch ? render() : projVerschieben(h,n); });
+}
+function zieheHub(e,h){                                                  // kurzer Klick öffnet das Gebäude, Ziehen verschiebt es
+  const c=stadt(), l=c.lage[h]||{x:0,y:0}, a=punkt(e), sx=e.clientX, sy=e.clientY; let los=false, d={x:0,y:0};
+  const teile=document.querySelectorAll(`[data-hubel="${h}"]`);
+  folge(e, ev => { if (!los) { if (Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; los=true; zieht=true; UI.sel=null; document.querySelector('.tools')?.remove(); document.body.classList.add('greift'); teile.forEach(t=>t.style.zIndex=3950); }
+    const p=punkt(ev); d={x:p.x-a.x,y:p.y-a.y}; teile.forEach(t=>t.style.translate=`${d.x}px ${d.y}px`);
+  }, (ev,abbruch) => { zieht=false; document.body.classList.remove('greift'); if (!los) return; klickSperre=true; setTimeout(()=>klickSperre=false,50);
+    if (abbruch) return render(); hubVerschieben(h,{x:l.x+d.x,y:l.y+d.y}); });
+}
+function zieheObjekt(e,el){
+  const o=objekt(+el.dataset.obj); if (!o) return; const alt={x:o.x,y:o.y}, a=punkt(e), dx=o.x-a.x, dy=o.y-a.y, sx=e.clientX, sy=e.clientY; let los=false, ok=true; e.preventDefault();
+  folge(e, ev => { if (!los) { if (Math.hypot(ev.clientX-sx,ev.clientY-sy)<5) return; los=true; zieht=true; document.querySelector('.tools')?.remove(); }
+    const p=punkt(ev); o.x=p.x+dx; o.y=p.y+dy; rand(o); ok=frei(stadt(),o); el.style.cssText=dekoStil(o)+`;opacity:${ok?1:.35}`;
+  }, (ev,abbruch) => { zieht=false; klickSperre=true; setTimeout(()=>klickSperre=false,50);
+    if (!los) { UI.sel===o.id ? (UI.sel=null, render()) : auswaehlen(o.id); return; }
+    if (!ok||abbruch) { Object.assign(o,alt); auswaehlen(o.id); if (!abbruch) toast('Hier steht schon etwas. Such dir einen freien Platz.'); return; }
+    save(); auswaehlen(o.id); toast(`${TEXTE.deko[o.art]} verschoben.`, ()=>{ Object.assign(o,alt); save(); render(); }); });
+}
+document.addEventListener('pointermove', e => { if (UI.stumm && !e.target.closest?.('[data-act=investieren]')) { UI.stumm=false; document.querySelector('.quarter')?.classList.remove('stumm'); } });
+document.addEventListener('pointermove', e => { if (!UI.pick||zieht) return; if (e.target.closest?.('#city')) zeigeGeist(punkt(e),UI.pick); else if (e.pointerType==='mouse') geistWeg(); });
+document.addEventListener('click', e => {
+  if (klickSperre) return;
+  const item=e.target.closest('[data-item]'); if (item) { UI.pick===item.dataset.item ? (UI.pick=null, render()) : waehle(item.dataset.item); return; }
+  if (!e.target.closest('#city') || e.target.closest('.hub,.tools,.obj') || !stadt() || stadt().fertig) return;
+  if (UI.pick) return setze(punkt(e));
+  if (UI.sel) { UI.sel=null; render(); return; }
+  if (route!=='bauen') gehe('bauen');                                   // Klick auf freie Fläche öffnet „Bauen“
+});
+/* Tastatur: Objekt wählen (Enter), mit Pfeilen bewegen, Enter setzt, Esc bricht ab, Entf legt zurück */
+const PFEIL={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]};
+document.addEventListener('keydown', e => {
+  if (e.target.id==='rad') { const n={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5}[e.key]; if (n) { e.preventDefault(); radSetze(Math.round(radPos)+n,true); } else if (e.key==='Enter'||e.key==='Escape') { e.preventDefault(); UI.rad=false; render(); $('zeit')?.focus(); } return; }
+  if (dlg.open || !stadt() || stadt().fertig || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='checkbox') return;
+  const itemEl=e.target.closest?.('[data-item]'), objEl=e.target.closest?.('[data-obj]');
+  if (e.key==='Escape') { if (UI.menu) UI.menu=false; else if (UI.pick) UI.pick=null; else if (UI.sel) UI.sel=null; else return; render(); return; }
+  if (e.key==='Enter' && itemEl) { e.preventDefault(); if (waehle(itemEl.dataset.item)) { const f=naechsterFreier(stadt(),{art:UI.pick,x:450,y:600}); if (f) zeigeGeist(f,UI.pick); $('city').focus(); } return; }
+  if (UI.pick && e.target.id==='city') { if (PFEIL[e.key]) { e.preventDefault(); const [x,y]=PFEIL[e.key], g=geist?.o||{x:450,y:600}; zeigeGeist({x:g.x+x,y:g.y+y},UI.pick); } else if (e.key==='Enter'&&geist) { e.preventDefault(); setze(geist.o); } return; }
+  if (objEl && (e.key==='Enter'||e.key===' ')) { e.preventDefault(); const id=+objEl.dataset.obj; UI.sel===id ? (UI.sel=null, render()) : auswaehlen(id); return; }
+  const hubEl=e.target.closest?.('a[data-hubel]'); if (hubEl && route==='bauen' && PFEIL[e.key]) { e.preventDefault(); const c=stadt(), h=hubEl.dataset.hubel; if (hubEl.dataset.proj) { const m=c.nah[h]||{x:0,y:0}, n={x:m.x+PFEIL[e.key][0]/2,y:m.y+PFEIL[e.key][1]/2}; if (hubFrei(c,h,null,n)) { c.nah[h]=n; raeumen(c); save(); render(); } return; } const l=c.lage[h]||{x:0,y:0}, n={x:l.x+PFEIL[e.key][0],y:l.y+PFEIL[e.key][1]}; if (hubFrei(c,h,n)) { c.lage[h]=n; raeumen(c); save(); render(); } return; }
+  if (UI.sel && PFEIL[e.key] && objEl) { e.preventDefault(); const o=objekt(UI.sel), [x,y]=PFEIL[e.key], p=rand({...o,x:o.x+x,y:o.y+y}); if (frei(stadt(),p)) { o.x=p.x; o.y=p.y; save(); render(); } return; }
+  if (UI.sel && (e.key==='Delete'||e.key==='Backspace')) { e.preventDefault(); zuruecklegen(objekt(UI.sel)); }
+});
+
+/* =====================================================================
+   8  BEISPIELSTADT (nur für Vorführungen, wie im Wireframe)
+   ===================================================================== */
+function beispiel(){
+  if (dlg.open) dlg.close();
+  let c = S.staedte.find(s=>s.demo && !s.fertig);
+  if (!c) {
+    const fuelle = (c,liste,vor) => liste.forEach(([hub,titel,d,u,tag],i) => { const t={id:neueId(),titel,hub,d,u,termin:tag===undefined?'':plusTage(tag),erledigt:0,gutM:0,gutX:0}; c.aufgaben.push(t); if (vor) { abhaken(c,t); t.erledigt = Date.now()-(liste.length-i)*864e5; } });
+    const baue = (c,h,n) => { for (let i=0;i<n;i++) { const p=c.projekt[h]; if (p.stufe<3) { c.extra[h]-=kosten(c,h)[p.stufe]; p.stufe++; } else { c.extra[h]--; p.extras++; } } };
+    const deko = (c,l) => l.forEach(([a,x,y,flip]) => { c.muenzen-=dekoOf(a).preis; c.deko.push({id:neueId(),art:a,x,y,flip:!!flip}); });
+    if (!S.staedte.some(s=>s.demo&&s.fertig)) {
+      const h = neueStadt({name:'Hausarbeit',art:'hausarbeit',abgabe:'',hubs:['rathaus','bibliothek','schreibstube','werkstatt','hochschule']}); h.demo=true;
+      fuelle(h,[['hochschule','Thema mit Dozentin abstimmen',1,3],['werkstatt','Dokument mit Formatierungen anlegen',1,1],['bibliothek','Erste Literatursuche',2,2],['bibliothek','Fünf Quellen finden',3,2],['schreibstube','Forschungsfrage formulieren',2,3],['schreibstube','Gliederung erstellen',2,2],
+        ['bibliothek','Quelle 1 lesen',2,2],['bibliothek','Quelle 2 lesen',2,2],['bibliothek','Quelle 3 lesen',2,3],['schreibstube','Einleitung, Rohfassung',3,4],['schreibstube','Hauptteil, Rohfassung',4,4],['bibliothek','Kernaussagen notieren',3,2],['schreibstube','Fazit schreiben',3,3],['bibliothek','Zitate prüfen',2,3],
+        ['schreibstube','Text überarbeiten',3,3],['werkstatt','Abbildungen einfügen',2,1],['werkstatt','Deckblatt gestalten',1,1],['hochschule','Formalia prüfen',1,2],['bibliothek','Literaturverzeichnis prüfen',1,3],['hochschule','Arbeit abgeben',1,1]],true);
+      baue(h,'bibliothek',5); baue(h,'schreibstube',5); baue(h,'werkstatt',3); baue(h,'hochschule',3);
+      deko(h,[['grosseshaus',806,504],['baum',60,616],['baum',336,408,1],['bank',452,616],['blume',168,600],['blume',192,624],['busch',612,608],['topfpflanze',568,552]]);
+      h.fertig=plusTage(-160);
+    }
+    c = neueStadt({name:'Bachelorarbeit',art:'bachelorarbeit',abgabe:plusTage(91),hubs:HUBS}); c.demo=true;
+    fuelle(c,[['hochschule','Prüfungsordnung lesen',1,3],['schreibstube','Exposé schreiben',4,3],['bibliothek','Erste Literatursuche',3,2],['hochschule','Betreuung anfragen',1,3],['bibliothek','Suchbegriffe sammeln',3,1],['werkstatt','Dokument mit Formatierungen anlegen',2,1],['schreibstube','Forschungsfrage formulieren',4,3],['bibliothek','Zwei Grundlagentexte lesen',3,2],['hochschule','Arbeit anmelden',2,2],['schreibstube','Gliederung, erster Entwurf',4,1],['bibliothek','Kernaussagen notieren',4,1]],true);
+    fuelle(c,[['bibliothek','Quelle 1 lesen',2,2,5],['schreibstube','Kapitel 1 gliedern',3,3,6],['schreibstube','Einleitung, Rohfassung',4,4,9],['bibliothek','Drei weitere Quellen suchen',2,3,15],['werkstatt','Deckblatt gestalten',3,1,22],['hochschule','Termin mit Betreuung anfragen',1,5]]);
+    ['bibliothek','schreibstube','hochschule'].forEach(h=>baue(c,h,1));
+    deko(c,[['baum',64,624],['baum',336,408,1],['kleineshaus',824,536],['blume',452,616]]);
+  }
+  S.aktuell=c.id; UI.filter='alle'; UI.sel=UI.pick=null; save(); route==='stadt'?aufRoute():gehe('stadt');
+}
+
+S.staedte.forEach(ordnen);   // falls in einer älteren Fassung etwas anders stand
+aufRoute();
+</script>
+</body>
+</html>
